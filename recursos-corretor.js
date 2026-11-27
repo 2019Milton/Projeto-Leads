@@ -19,6 +19,8 @@
   let voipGlobalStatus = null;
 
   const htmlSeguro = (valor) => escaparHtml(String(valor ?? ""));
+  // Dica ao passar o mouse; os textos ficam em DICAS_BOTOES_GESTOR (index.html).
+  const dicaBotao = (chave) => (typeof atributoDicaGestor === "function" ? atributoDicaGestor(chave) : "");
 
   function statusRecurso(cliente = {}, recurso) {
     if (recurso === "acesso") {
@@ -397,7 +399,7 @@
       const conexoes = card.querySelector(".gt-conexoes");
       conexoes?.insertAdjacentHTML("afterend", `<div class="gt-recursos-resumo"><span class="gt-recurso-status ${acesso.classe}">${htmlSeguro(acesso.texto)}</span><span class="gt-recurso-status ${whatsapp.classe}">${htmlSeguro(whatsapp.texto)}</span><span class="gt-recurso-status ${voip.classe}">${htmlSeguro(voip.texto)}</span></div>`);
       const acoes = card.querySelector(".gt-acoes");
-      botaoAcesso?.insertAdjacentHTML("afterend", `<button class="gt-btn gt-btn-secondary" onclick="abrirRecursosClienteGerenciado(${id})">Configurar recursos</button><button class="gt-btn gt-btn-secondary" onclick="abrirFinanceiroClienteGerenciado(${id})">Financeiro</button>`);
+      botaoAcesso?.insertAdjacentHTML("afterend", `<button class="gt-btn gt-btn-secondary" onclick="abrirRecursosClienteGerenciado(${id})"${dicaBotao("recursos")}>Configurar recursos</button><button class="gt-btn gt-btn-secondary" onclick="abrirFinanceiroClienteGerenciado(${id})"${dicaBotao("financeiro")}>Financeiro</button>`);
       card.dataset.recursosProntos = "1";
     });
   }
@@ -1318,8 +1320,8 @@
         let contexto = null;
         try { contexto = JSON.parse(localStorage.getItem("gestor_cliente_contexto") || "null"); } catch (_) {}
         const id = Number(contexto?.id || args[0]?.id);
-        if (voltar && id && !barra.querySelector(".gt-configurar-recursos")) voltar.insertAdjacentHTML("beforebegin", `<button class="gt-btn gt-btn-secondary gt-configurar-recursos" onclick="abrirRecursosClienteGerenciado(${id})">Configurar recursos</button>`);
-        if (voltar && id && !barra.querySelector(".gt-configurar-financeiro")) voltar.insertAdjacentHTML("beforebegin", `<button class="gt-btn gt-btn-secondary gt-configurar-financeiro" onclick="abrirFinanceiroClienteGerenciado(${id})">Financeiro</button>`);
+        if (voltar && id && !barra.querySelector(".gt-configurar-recursos")) voltar.insertAdjacentHTML("beforebegin", `<button class="gt-btn gt-btn-secondary gt-configurar-recursos" onclick="abrirRecursosClienteGerenciado(${id})"${dicaBotao("recursos")}>Configurar recursos</button>`);
+        if (voltar && id && !barra.querySelector(".gt-configurar-financeiro")) voltar.insertAdjacentHTML("beforebegin", `<button class="gt-btn gt-btn-secondary gt-configurar-financeiro" onclick="abrirFinanceiroClienteGerenciado(${id})"${dicaBotao("financeiro")}>Financeiro</button>`);
         return retorno;
       };
     }

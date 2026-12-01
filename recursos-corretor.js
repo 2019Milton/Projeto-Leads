@@ -573,7 +573,7 @@
     visao.id = "pc_area_visao";
     visao.className = "pc-area";
     nav.insertAdjacentElement("afterend", visao);
-    visao.append(kpis, grid);
+    visao.append(...[app.querySelector(".pc-periodo"), kpis, grid].filter(Boolean));
 
     let ultimo = visao;
 

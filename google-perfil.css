@@ -1,0 +1,98 @@
+#card-google-perfil {
+  --gp-muted: #a9b8cc;
+  --gp-panel: #142137;
+  --gp-border: #30425b;
+  --gp-input: #0d1726;
+  --gp-alert: #fca5a5;
+  color: #eff5ff;
+}
+
+body.tema-claro #card-google-perfil {
+  --gp-muted: #465674;
+  --gp-panel: #f3f6fb;
+  --gp-border: #c3cfe0;
+  --gp-input: #fff;
+  --gp-alert: #a61b1b;
+  color: #1b2b44;
+}
+
+#card-google-perfil [hidden] { display: none !important; }
+
+.google-perfil-cabecalho,
+.google-perfil-acoes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.google-perfil-cabecalho { justify-content: space-between; }
+.google-perfil h2,
+.google-perfil h3 { margin: 0; color: inherit; }
+.google-perfil p { margin: 6px 0; color: var(--gp-muted); }
+.google-perfil .google-perfil-erro { color: var(--gp-alert); margin: 12px 0; }
+.google-perfil .google-perfil-status { margin: 14px 0; }
+.google-perfil a { color: inherit; text-decoration: underline; }
+
+.google-perfil .google-perfil-secundario {
+  background: var(--gp-panel);
+  border: 1px solid var(--gp-border);
+  color: inherit;
+}
+
+.google-perfil-seletores,
+.google-perfil-metricas {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+
+.google-perfil-seletores label { display: block; margin-bottom: 6px; }
+.google-perfil-seletores select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px;
+  color: inherit;
+  border: 1px solid var(--gp-border);
+  border-radius: 8px;
+  background: var(--gp-input);
+}
+
+.google-perfil-seletores button { margin-top: 8px; }
+.google-perfil-desempenho,
+.google-perfil-avaliacoes { margin-top: 24px; }
+.google-perfil-metricas > div {
+  border: 1px solid var(--gp-border);
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--gp-panel);
+}
+.google-perfil-metricas dt { color: var(--gp-muted); }
+.google-perfil-metricas dd { margin: 8px 0 0; font-size: 24px; font-weight: 700; }
+
+#google-perfil-avaliacoes-lista {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+}
+
+.google-perfil-avaliacao {
+  border: 1px solid var(--gp-border);
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--gp-panel);
+  overflow-wrap: anywhere;
+}
+
+.google-perfil-avaliacao > p { white-space: pre-wrap; }
+.google-perfil-avaliacao .google-perfil-resposta {
+  border-left: 2px solid var(--gp-border);
+  padding-left: 12px;
+  margin-top: 12px;
+}
+
+.admin-google-perfil { white-space: nowrap; }
+.admin-google-perfil[aria-pressed="true"] { background: #166534; }
+.admin-google-perfil[aria-pressed="false"] { background: #334155; }

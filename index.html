@@ -17802,6 +17802,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
 <link rel="stylesheet" href="meta-orcamentos-ui.css?v=20261014-controle-status">
 <link rel="stylesheet" href="meta-distribuicao-ui.css?v=20261014-distribuicao1">
 <link rel="stylesheet" href="leads-whatsapp-receptor-ui.css?v=20261014-numero-receptor1">
+<link rel="stylesheet" href="google-perfil.css">
 </head>
 
 <body>
@@ -18974,6 +18975,59 @@ body.tema-claro #card-campanhas .campanha-card:hover {
         @media(max-width:1180px) { #card-whatsapp-bot .wpp-workspace { grid-template-columns:minmax(0,1fr); } #card-whatsapp-bot .wpp-help-panel { order:2; } }
         @media(max-width:640px) { #card-whatsapp-bot { padding:14px; } #card-whatsapp-bot .wpp-panel { padding:16px; } #card-whatsapp-bot .wpp-fields-row, #card-whatsapp-bot .wpp-editor-grid { grid-template-columns:minmax(0,1fr); } #card-whatsapp-bot .wpp-save-actions .wpp-btn { flex:1; } }
       </style>
+
+      <section class="card google-perfil" id="card-google-perfil" style="display:none;" aria-labelledby="google-perfil-titulo">
+        <header class="google-perfil-cabecalho">
+          <div>
+            <h2 id="google-perfil-titulo">Perfil da Empresa no Google</h2>
+            <p>Acompanhe seus perfis na Pesquisa e no Maps.</p>
+          </div>
+          <div class="google-perfil-acoes">
+            <button id="google-perfil-conectar" type="button" hidden>Conectar conta Google</button>
+            <button id="google-perfil-atualizar" class="google-perfil-secundario" type="button" hidden>Atualizar</button>
+            <button id="google-perfil-desconectar" class="google-perfil-secundario" type="button" hidden>Desconectar</button>
+          </div>
+        </header>
+        <p id="google-perfil-status" class="google-perfil-status" role="status"></p>
+        <p id="google-perfil-erro" class="google-perfil-erro" role="alert" hidden></p>
+        <p id="google-perfil-revogacao" hidden>Para remover também a autorização concedida ao aplicativo, abra as <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">conexões da sua Conta Google</a>.</p>
+        <div id="google-perfil-conteudo" hidden>
+          <div class="google-perfil-seletores">
+            <div>
+              <label for="google-perfil-contas">Conta do Perfil da Empresa</label>
+              <select id="google-perfil-contas"></select>
+              <button id="google-perfil-mais-contas" class="google-perfil-secundario" type="button" hidden>Carregar mais contas</button>
+            </div>
+            <div>
+              <label for="google-perfil-perfis">Empresa ou unidade</label>
+              <select id="google-perfil-perfis"></select>
+              <button id="google-perfil-mais-perfis" class="google-perfil-secundario" type="button" hidden>Carregar mais perfis</button>
+            </div>
+          </div>
+          <section id="google-perfil-desempenho" class="google-perfil-desempenho" aria-labelledby="google-perfil-resultados" hidden>
+            <h3 id="google-perfil-resultados">Desempenho</h3>
+            <p id="google-perfil-periodo"></p>
+            <dl class="google-perfil-metricas">
+              <div><dt>Aparições na Pesquisa</dt><dd data-google-perfil-metrica="pesquisa">—</dd></div>
+              <div><dt>Aparições no Maps</dt><dd data-google-perfil-metrica="mapas">—</dd></div>
+              <div><dt>Cliques no site</dt><dd data-google-perfil-metrica="site">—</dd></div>
+              <div><dt>Cliques no botão de ligar</dt><dd data-google-perfil-metrica="ligacoes">—</dd></div>
+              <div><dt>Pedidos de rota</dt><dd data-google-perfil-metrica="rotas">—</dd></div>
+            </dl>
+            <p>O Google contabiliza o toque no botão de ligar. As chamadas atendidas são medidas separadamente.</p>
+          </section>
+          <section id="google-perfil-avaliacoes" class="google-perfil-avaliacoes" aria-labelledby="google-perfil-avaliacoes-titulo" hidden>
+            <div class="google-perfil-cabecalho">
+              <h3 id="google-perfil-avaliacoes-titulo">Avaliações</h3>
+              <button id="google-perfil-ver-avaliacoes" class="google-perfil-secundario" type="button">Consultar avaliações</button>
+            </div>
+            <p id="google-perfil-avaliacoes-status" role="status"></p>
+            <p id="google-perfil-avaliacoes-erro" class="google-perfil-erro" role="alert" hidden></p>
+            <ul id="google-perfil-avaliacoes-lista"></ul>
+            <button id="google-perfil-mais-avaliacoes" class="google-perfil-secundario" type="button" hidden>Carregar mais avaliações</button>
+          </section>
+        </div>
+      </section>
 
       <div class="card" id="card-whatsapp-bot">
         <div class="wpp-header">
@@ -23560,6 +23614,7 @@ const SIDEBAR_SECOES = {
   dashboard:      { ids: ["card-dashboard"],                                  icone: "📊", label: "Dashboard" },
   "gestao-clientes": { ids: ["painel_gestor_clientes"],                    icone: "🎯", label: "Clientes gerenciados", condicional: true },
   integracoes:    { ids: ["card-hub-conexoes"],                               icone: "🔌", label: "Plataformas" },
+  "google-perfil": { ids: ["card-google-perfil"],                           icone: "📍", label: "Perfil da Empresa no Google", condicional: true },
   campanhas:      { ids: ["card-criar-campanha", "card-campanhas"],            icone: "📢", label: "Campanhas" },
   leads:          { ids: ["card-leads-central"],                              icone: "📥", label: "Central de Leads" },
   whatsappbot:    { ids: ["card-whatsapp-bot"],                               icone: "<svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"#25d366\" style=\"vertical-align:-3px;\"><path d=\"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884zm8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z\"/></svg>", label: "Whatsapp Bot" },
@@ -23986,6 +24041,8 @@ function toggleConfiguracoes() {
 
 function navegarPara(secao) {
   if (!SIDEBAR_SECOES[secao]) return;
+  if (secao === "google-perfil" && usuarioLogado?.google_perfil_habilitado !== true) return;
+  if (secaoAtiva === "google-perfil" && secao !== "google-perfil") window.perfilEmpresaGoogle?.fechar();
 
   fecharConfiguracoes();
 
@@ -24057,6 +24114,7 @@ function navegarPara(secao) {
 
   // Ao navegar para Whatsapp Bot, recarregar status da conexão + roteiro salvo
   if (secao === "whatsappbot") carregarWhatsappBot();
+  if (secao === "google-perfil") window.perfilEmpresaGoogle?.abrir();
 
   // Ao navegar para Suporte, carregar/pausar chat inline
   if (secao === "suporte") {
@@ -25595,7 +25653,9 @@ async function init() {
       tipo,
       nome,
       sobrenome,
-      nomeCompleto
+      nomeCompleto,
+      modo_acesso: perfilInicial?.modo_acesso,
+      google_perfil_habilitado: perfilInicial?.modo_acesso === "conta" && perfilInicial.google_perfil_habilitado === true
     };
 
     document.body.classList.toggle(
@@ -25634,6 +25694,11 @@ async function init() {
 
     if (perfilInicial?.modo_acesso === "gestor") {
       injetarBarraContextoGestor({ ...perfilInicial, id, nome, sobrenome, email });
+    }
+
+    if (usuarioLogado.google_perfil_habilitado) {
+      mostrarSidebarItem("google-perfil");
+      if (window.perfilEmpresaGoogle?.receberRetornoGoogle()) navegarPara("google-perfil");
     }
     
     aplicarPermissoesCampanhasUsuario();
@@ -53153,6 +53218,14 @@ async function carregarPainelAdmin() {
                 📱 Múltiplos: ${u.whatsapp_multiplos_numeros_habilitado ? "Ativo" : "Desligado"}
               </button>
 
+              ${usuarioLogado?.tipo === "super_admin" && usuarioLogado.modo_acesso === "conta" ? `
+                <button type="button" aria-pressed="${u.google_perfil_habilitado === true}"
+                  class="admin-google-perfil"
+                  onclick="window.perfilEmpresaGoogle.alternarUsuario(${Number(u.id)}, this)">
+                  Perfil da Empresa no Google: ${u.google_perfil_habilitado ? "Ativo" : "Desligado"}
+                </button>
+              ` : ""}
+
               <button
                 onclick='abrirTrocaSenha(${Number(u.id)}, ${escaparHtml(JSON.stringify(u.email))})'
               >
@@ -62302,5 +62375,6 @@ async function criarLookalike() {
 <script src="meta-distribuicao-ui.js?v=20261014-distribuicao1"></script>
 <script src="leads-whatsapp-receptor-ui.js?v=20261014-numero-receptor1"></script>
 <script src="meta-orcamentos-ui.js?v=20261009-fix-layout2"></script>
+<script src="google-perfil.js"></script>
 </body>
 </html>

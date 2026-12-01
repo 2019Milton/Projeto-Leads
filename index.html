@@ -22710,6 +22710,12 @@ const API = ["plataformadeleads.com.br", "www.plataformadeleads.com.br"].include
   ? "https://function-bun-production-446a.up.railway.app"
   : "https://function-bun-staging-3252.up.railway.app";
 
+// Gravação do vídeo de verificação do Google: abrir o app com ?conversoes=1 faz o
+// "Conectar" do Google pedir também o escopo datamanager (o login do backend já aceita
+// conversoes=1 e só vale para aquele clique). Lido aqui, no carregamento, porque o app
+// pode reescrever a URL depois. Sem o parâmetro nada muda: a conexão pede só o adwords.
+const PEDIR_CONVERSOES_GOOGLE = new URLSearchParams(window.location.search).get("conversoes") === "1";
+
 let resetSenhaToken = null;
 
 const TEMA_PLATAFORMA_KEY =
@@ -47502,7 +47508,7 @@ function conectarPlataforma(plataforma, btnEl) {
     btnEl.innerHTML = '<span class="spinner-toggle"></span> Conectando...';
   }
 
-  const loginUrl = `${API}/auth/${plataforma}/login?token=${encodeURIComponent(token)}`;
+  const loginUrl = `${API}/auth/${plataforma}/login?token=${encodeURIComponent(token)}${plataforma === "google" && PEDIR_CONVERSOES_GOOGLE ? "&conversoes=1" : ""}`;
 
   const popup = window.open(loginUrl, "_blank", "width=600,height=700");
 

@@ -25521,9 +25521,12 @@ function labelStatusPainelCliente(status) {
   return labels[chave] || (chave ? chave.replace(/_/g, " ") : "Sem status");
 }
 
-async function atualizarPainelCliente() {
+async function atualizarPainelCliente(forcar = false) {
   const status = document.getElementById("pc_status_atualizacao");
   if (status) status.textContent = "Atualizando dados...";
+  // Números do período (leads, fechados, investimento, CPL/CPC/CTR) vêm de outra rota,
+  // em paralelo; "Atualizar agora" pede ao servidor para ler as plataformas de novo.
+  const metricas = carregarMetricasPainelCliente(forcar === true);
   try {
     const res = await fetch(`${API}/painel-cliente/resumo`, { headers:{ "Authorization":"Bearer " + obterTokenSessaoAtual() } });
     const data = await res.json().catch(() => ({}));
@@ -25531,14 +25534,15 @@ async function atualizarPainelCliente() {
     renderizarPainelClienteResumo(data);
     if (status) status.textContent = `Atualizado em ${formatarDataPainelCliente(data.atualizado_em, true)}`;
   } catch (err) { if (status) status.textContent = err.message; }
+  await metricas;
 }
 
 function renderizarPainelClienteResumo(data = {}) {
   const campanhas = data.campanhas || {}, leads = data.leads || {}, bot = data.whatsapp_bot || {};
-  const totalLeads = Number(leads.total || 0), fechados = Number(leads.fechados || 0);
-  const conversao = totalLeads > 0 ? ((fechados / totalLeads) * 100).toFixed(1) : "0,0";
+  const totalLeads = Number(leads.total || 0);
   const valor = (id, conteudo) => { const el = document.getElementById(id); if (el) el.textContent = String(conteudo); };
-  valor("pc_kpi_campanhas", Number(campanhas.ativas || 0)); valor("pc_kpi_leads", Number(leads.no_mes || 0)); valor("pc_kpi_fechados", fechados); valor("pc_kpi_conversao", `${conversao.replace(".", ",")}%`); valor("pc_ultimo_lead", formatarDataPainelCliente(leads.ultimo_lead_em, true)); valor("pc_bot_ativos", Number(bot.roteiros_ativos || 0));
+  // Leads, fechados e conversão seguem o período escolhido (renderizarPainelClienteMetricas).
+  valor("pc_kpi_campanhas", Number(campanhas.ativas || 0)); valor("pc_ultimo_lead", leads.ultimo_lead_em ? `Último lead: ${formatarDataPainelCliente(leads.ultimo_lead_em, true)}` : "Ainda sem leads"); valor("pc_bot_ativos", Number(bot.roteiros_ativos || 0));
   const pipeline = document.getElementById("pc_pipeline");
   if (pipeline) { const itens = Array.isArray(leads.por_status) ? leads.por_status : []; pipeline.innerHTML = itens.length ? itens.map(item => { const total = Number(item.total || 0); const largura = totalLeads > 0 ? Math.max(4, Math.round((total / totalLeads) * 100)) : 0; return `<div class="pc-pipeline-linha"><div class="pc-pipeline-label"><span>${escaparHtml(labelStatusPainelCliente(item.status))}</span><b>${total}</b></div><div class="pc-barra"><span style="width:${largura}%"></span></div></div>`; }).join("") : '<div class="pc-vazio">Os leads aparecerão aqui conforme forem captados.</div>'; }
   const recentes = document.getElementById("pc_campanhas_recentes");
@@ -25547,8 +25551,144 @@ function renderizarPainelClienteResumo(data = {}) {
   if (conexoes) { const itens = Array.isArray(data.conexoes) ? data.conexoes : []; conexoes.innerHTML = itens.length ? itens.map(item => `<div class="pc-conexao"><span>${escaparHtml(nomePlataformaGerenciada(item.plataforma))}</span><b class="${item.status === "conectado" ? "pc-status-on" : ""}">${item.status === "conectado" ? "Conectada" : "Atenção"}</b></div>`).join("") : '<div class="pc-vazio">O gestor ainda não conectou plataformas de anúncio.</div>'; }
 }
 
+// Período dos números do painel: atalho (hoje, ontem, 7 ou 30 dias, resolvido no servidor
+// no fuso do Brasil) ou datas livres.
+let painelClientePeriodo = { periodo: "dias_30" };
+let painelClientePeriodoRenderizado = "";
+let painelClienteMetricasSeq = 0;
+const ROTULOS_PERIODO_PAINEL_CLIENTE = { hoje: "Hoje", ontem: "Ontem", dias_7: "Últimos 7 dias", dias_30: "Últimos 30 dias" };
+
+function dataBrPainelCliente(iso) {
+  const [ano, mes, dia] = String(iso || "").split("-");
+  return ano && mes && dia ? `${dia}/${mes}/${ano}` : "—";
+}
+
+function marcarPeriodoPainelCliente() {
+  const atalho = painelClientePeriodo.periodo || null;
+  document.querySelectorAll(".pc-periodo-btn").forEach(botao => {
+    const ativo = botao.dataset.periodo === atalho;
+    botao.classList.toggle("ativo", ativo);
+    botao.setAttribute("aria-pressed", String(ativo));
+  });
+  const livre = document.querySelector(".pc-periodo-livre");
+  if (livre) livre.classList.toggle("ativo", !atalho);
+}
+
+function avisoPeriodoPainelCliente(mensagem) {
+  const texto = document.getElementById("pc_periodo_texto");
+  if (!texto) return;
+  texto.textContent = mensagem;
+  texto.classList.add("pc-periodo-erro");
+}
+
+async function carregarMetricasPainelCliente(forcar = false) {
+  const seq = ++painelClienteMetricasSeq;
+  const params = new URLSearchParams(
+    painelClientePeriodo.periodo
+      ? { periodo: painelClientePeriodo.periodo }
+      : { inicio: painelClientePeriodo.inicio, fim: painelClientePeriodo.fim }
+  );
+  if (forcar) params.set("atualizar", "1");
+  marcarPeriodoPainelCliente();
+  try {
+    const res = await fetch(`${API}/painel-cliente/metricas?${params}`, { headers:{ "Authorization":"Bearer " + obterTokenSessaoAtual() } });
+    const data = await res.json().catch(() => ({}));
+    if (seq !== painelClienteMetricasSeq) return;
+    if (!res.ok) throw new Error(data.error || "Não foi possível carregar os números do período");
+    renderizarPainelClienteMetricas(data);
+  } catch (err) {
+    if (seq !== painelClienteMetricasSeq) return;
+    avisoPeriodoPainelCliente(err.message || "Não foi possível carregar os números do período");
+  }
+}
+
+function selecionarPeriodoPainelCliente(atalho) {
+  if (!ROTULOS_PERIODO_PAINEL_CLIENTE[atalho]) return;
+  painelClientePeriodo = { periodo: atalho };
+  return carregarMetricasPainelCliente();
+}
+
+function buscarPeriodoLivrePainelCliente() {
+  const inicio = document.getElementById("pc_periodo_inicio")?.value || "";
+  const fim = document.getElementById("pc_periodo_fim")?.value || "";
+  if (!inicio || !fim) { avisoPeriodoPainelCliente("Escolha a data inicial e a final."); return; }
+  painelClientePeriodo = inicio <= fim ? { inicio, fim } : { inicio: fim, fim: inicio };
+  return carregarMetricasPainelCliente();
+}
+
+function renderizarPainelClienteMetricas(data = {}) {
+  const valor = (id, conteudo) => { const el = document.getElementById(id); if (el) el.textContent = String(conteudo); };
+  const inteiro = (numero) => Number(numero || 0).toLocaleString("pt-BR");
+  const moedaOuTraco = (numero) => numero === null || numero === undefined ? "—" : formatarMoeda(numero);
+  const atalhos = data.atalhos || {}, periodo = data.periodo || {}, leads = data.leads || {}, fechados = data.fechados || {}, anuncios = data.anuncios || {};
+
+  Object.keys(ROTULOS_PERIODO_PAINEL_CLIENTE).forEach(chave => valor(`pc_atalho_${chave}`, inteiro(atalhos[chave]?.leads)));
+
+  const inicioEl = document.getElementById("pc_periodo_inicio"), fimEl = document.getElementById("pc_periodo_fim");
+  [inicioEl, fimEl].forEach(el => { if (el && data.hoje) el.max = data.hoje; });
+  // Só repõe as datas quando o período muda: a atualização automática não apaga o que a pessoa está digitando.
+  const chavePeriodo = `${periodo.inicio}|${periodo.fim}`;
+  if (chavePeriodo !== painelClientePeriodoRenderizado) {
+    painelClientePeriodoRenderizado = chavePeriodo;
+    if (inicioEl && periodo.inicio) inicioEl.value = periodo.inicio;
+    if (fimEl && periodo.fim) fimEl.value = periodo.fim;
+  }
+  const texto = document.getElementById("pc_periodo_texto");
+  if (texto) {
+    texto.classList.remove("pc-periodo-erro");
+    const intervalo = periodo.inicio === periodo.fim ? dataBrPainelCliente(periodo.inicio) : `${dataBrPainelCliente(periodo.inicio)} a ${dataBrPainelCliente(periodo.fim)}`;
+    const rotulo = periodo.atalho && ROTULOS_PERIODO_PAINEL_CLIENTE[periodo.atalho];
+    // Conta nova: antes do 1º lead não havia leads na plataforma, mas o investimento do período conta tudo.
+    const avisoInicio = data.primeiro_lead_em && periodo.inicio && periodo.inicio < data.primeiro_lead_em
+      ? ` · leads registrados na plataforma desde ${dataBrPainelCliente(data.primeiro_lead_em)}`
+      : "";
+    texto.textContent = `Mostrando ${rotulo ? rotulo.toLowerCase() + " · " : ""}${intervalo}${avisoInicio}`;
+  }
+
+  const totalLeads = Number(leads.total || 0), deAnuncios = Number(leads.de_anuncios || 0), semOrigem = Number(leads.sem_origem || 0);
+  valor("pc_kpi_leads", inteiro(totalLeads));
+  valor("pc_kpi_leads_det", semOrigem > 0 ? `${inteiro(deAnuncios)} de anúncios · ${inteiro(semOrigem)} sem anúncio rastreado` : "Entraram no período");
+  valor("pc_kpi_fechados", inteiro(fechados.total));
+  valor("pc_kpi_fechados_det", Number(fechados.valor || 0) > 0 ? `${formatarMoeda(fechados.valor)} em negócios` : "Pela data do fechamento");
+  valor("pc_kpi_conversao", data.conversao === null || data.conversao === undefined ? "—" : `${Number(data.conversao).toFixed(1).replace(".", ",")}%`);
+
+  const disponivel = anuncios.disponivel === true;
+  const avisos = Array.isArray(anuncios.avisos) ? anuncios.avisos : [];
+  const plataformas = (Array.isArray(anuncios.plataformas) ? anuncios.plataformas : []).map(nomePlataformaGerenciada).join(" + ");
+  valor("pc_kpi_investimento", disponivel ? formatarMoeda(anuncios.investimento) : "—");
+  valor("pc_kpi_investimento_det", disponivel ? `${plataformas}${avisos.length ? " · parcial" : ""}` : (avisos[0] || "Nenhuma plataforma de anúncio conectada"));
+  const detalheInvestimento = document.getElementById("pc_kpi_investimento_det");
+  if (detalheInvestimento) detalheInvestimento.title = avisos.join(" ");
+  valor("pc_kpi_cpl", disponivel ? moedaOuTraco(anuncios.cpl) : "—");
+  valor("pc_kpi_cpl_det", disponivel && deAnuncios > 0 ? `Investimento ÷ ${inteiro(deAnuncios)} lead${deAnuncios === 1 ? "" : "s"} de anúncios` : disponivel ? "Sem leads de anúncios no período" : "Investimento ÷ leads de anúncios");
+  valor("pc_kpi_cpc", disponivel ? moedaOuTraco(anuncios.cpc) : "—");
+  valor("pc_kpi_cpc_det", disponivel ? `${inteiro(anuncios.cliques)} cliques` : "Investimento ÷ cliques");
+  valor("pc_kpi_ctr", disponivel && anuncios.ctr !== null && anuncios.ctr !== undefined ? `${Number(anuncios.ctr).toFixed(2).replace(".", ",")}%` : "—");
+  valor("pc_kpi_ctr_det", disponivel ? `${inteiro(anuncios.impressoes)} impressões` : "Cliques ÷ impressões");
+
+  const alvo = document.getElementById("pc_campanhas_periodo");
+  if (!alvo) return;
+  const linhas = Array.isArray(data.campanhas?.linhas) ? data.campanhas.linhas : [];
+  const ocultas = Number(data.campanhas?.ocultas || 0);
+  if (!linhas.length) {
+    alvo.innerHTML = '<div class="pc-vazio">Nenhum lead, negócio fechado ou investimento neste período.</div>';
+    return;
+  }
+  const linhasHtml = linhas.map(linha => {
+    const fechadosLinha = Number(linha.fechados || 0);
+    const valorLinha = Number(linha.valor_fechado || 0);
+    return `<tr class="${linha.sem_campanha ? "pc-sem-campanha" : ""}"><td><strong>${escaparHtml(linha.nome || "Campanha")}</strong><span>${linha.sem_campanha ? "Sem anúncio rastreado" : escaparHtml(nomePlataformaGerenciada(linha.plataforma))}</span></td><td>${inteiro(linha.leads)}</td><td class="${fechadosLinha > 0 ? "pc-fechados-pos" : ""}">${inteiro(fechadosLinha)}${valorLinha > 0 ? `<span>${formatarMoeda(valorLinha)}</span>` : ""}</td><td>${moedaOuTraco(linha.investimento)}</td><td>${moedaOuTraco(linha.cpl)}</td></tr>`;
+  }).join("");
+  const notaSemCampanha = linhas.some(linha => linha.sem_campanha)
+    ? '<p class="pc-tabela-nota"><b>Sem anúncio rastreado:</b> o lead chegou sem um clique de anúncio identificado (por exemplo, contato direto no WhatsApp ou conversa iniciada pela empresa).</p>'
+    : "";
+  alvo.innerHTML = `<div class="pc-tabela-wrap"><table class="pc-tabela"><thead><tr><th>Campanha</th><th>Leads</th><th>Fechados</th><th>Investimento</th><th>CPL</th></tr></thead><tbody>${linhasHtml}</tbody></table></div>${ocultas ? `<p class="pc-tabela-nota">Mais ${inteiro(ocultas)} campanha(s) com menos resultados no período.</p>` : ""}${notaSemCampanha}`;
+}
+
 async function iniciarPainelCliente(perfil = {}) {
   clearInterval(painelClienteIntervalo);
+  painelClientePeriodo = { periodo: "dias_30" };
+  painelClientePeriodoRenderizado = "";
   document.body.classList.add("modo-painel-cliente");
   document.getElementById("landingPage").style.display = "none";
   document.getElementById("loginBox").style.display = "none";
@@ -25557,12 +25697,12 @@ async function iniciarPainelCliente(perfil = {}) {
   const nome = `${perfil.nome || ""} ${perfil.sobrenome || ""}`.trim() || "Cliente";
   app.innerHTML = `
     <style>
-      body.modo-painel-cliente{margin:0;background:#07111f;color:#e8edf7;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}.pc-app{min-height:100vh;background:radial-gradient(circle at 8% 0%,rgba(37,99,235,.18),transparent 34%),radial-gradient(circle at 92% 8%,rgba(249,115,22,.12),transparent 28%),#07111f}.pc-topo{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:14px clamp(18px,4vw,52px);background:rgba(7,17,31,.9);border-bottom:1px solid #1c2c42;backdrop-filter:blur(12px)}.pc-logo{width:42px;height:42px;object-fit:contain}.pc-marca strong{display:block;color:#fff}.pc-marca span{display:block;color:#8090aa;font-size:11px;text-transform:uppercase;letter-spacing:.06em}.pc-topo-espaco{flex:1}.pc-leitura{border:1px solid rgba(34,197,94,.3);color:#86efac;background:rgba(34,197,94,.08);border-radius:999px;padding:7px 10px;font-size:11px;font-weight:800}.pc-sair,.pc-atualizar{border:1px solid #334155;background:#152238;color:#e2e8f0;border-radius:9px;padding:8px 12px;cursor:pointer}.pc-container{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:34px 0 48px}.pc-boas-vindas{display:flex;gap:20px;justify-content:space-between;align-items:flex-end;margin-bottom:24px}.pc-boas-vindas h1{margin:0 0 7px;font-size:clamp(25px,4vw,36px);color:#fff}.pc-boas-vindas p{margin:0;color:#93a2b8;line-height:1.55;max-width:720px}.pc-atualizacao{display:block;margin-top:7px;color:#74839a;font-size:11px;text-align:right}.pc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.pc-kpi,.pc-card{border-radius:16px;padding:20px;border:1px solid #20314a;background:linear-gradient(145deg,rgba(18,33,54,.95),rgba(10,21,38,.98));box-shadow:0 13px 30px rgba(0,0,0,.14)}.pc-kpi span{display:block;color:#91a0b6;font-size:12px}.pc-kpi strong{display:block;color:#fff;font-size:30px;margin-top:8px}.pc-kpi small{display:block;color:#65758d;margin-top:5px}.pc-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:16px}.pc-card h2{margin:0;color:#f8fafc;font-size:17px}.pc-card-sub{margin:5px 0 17px;color:#7f8ea5;font-size:12px}.pc-pipeline-linha{margin:14px 0}.pc-pipeline-label,.pc-campanha-item,.pc-conexao{display:flex;justify-content:space-between;gap:14px}.pc-pipeline-label{color:#b9c4d5;font-size:13px;margin-bottom:6px}.pc-barra{height:7px;border-radius:999px;background:#17263b;overflow:hidden}.pc-barra span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563eb,#22c55e)}.pc-campanha-item,.pc-conexao{align-items:center;padding:12px 0;border-bottom:1px solid #1c2d43}.pc-campanha-item strong{display:block;color:#e8edf7;font-size:13px}.pc-campanha-item span{display:block;color:#73839a;font-size:11px;margin-top:4px}.pc-campanha-item em,.pc-conexao b{font-style:normal;color:#fbbf24;background:rgba(245,158,11,.09);border:1px solid rgba(245,158,11,.2);border-radius:999px;padding:5px 8px;font-size:10px}.pc-status-on{color:#86efac!important;background:rgba(34,197,94,.08)!important;border-color:rgba(34,197,94,.24)!important}.pc-vazio{color:#7e8da3;font-size:12px;padding:16px 0;text-align:center}.pc-ia{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px}.pc-destaque{border-radius:14px;padding:17px;background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(37,99,235,.08));border:1px solid rgba(139,92,246,.24)}.pc-destaque h3{margin:0 0 7px;color:#ddd6fe;font-size:15px}.pc-destaque p{margin:0;color:#9faec2;line-height:1.55;font-size:12px}.pc-destaque b{color:#fff}.pc-rodape{text-align:center;color:#617188;font-size:11px;margin-top:26px}@media(max-width:850px){.pc-kpis{grid-template-columns:repeat(2,1fr)}.pc-grid{grid-template-columns:1fr}.pc-ia{grid-column:auto;grid-template-columns:1fr}.pc-boas-vindas{align-items:flex-start;flex-direction:column}.pc-leitura{display:none}}@media(max-width:520px){.pc-topo{padding:12px 14px}.pc-marca span{display:none}.pc-container{width:min(100% - 22px,1180px);padding-top:24px}.pc-kpis{gap:9px}.pc-kpi{padding:15px}.pc-kpi strong{font-size:25px}}
+      body.modo-painel-cliente{margin:0;background:#07111f;color:#e8edf7;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}.pc-app{min-height:100vh;background:radial-gradient(circle at 8% 0%,rgba(37,99,235,.18),transparent 34%),radial-gradient(circle at 92% 8%,rgba(249,115,22,.12),transparent 28%),#07111f}.pc-topo{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:14px clamp(18px,4vw,52px);background:rgba(7,17,31,.9);border-bottom:1px solid #1c2c42;backdrop-filter:blur(12px)}.pc-logo{width:42px;height:42px;object-fit:contain}.pc-marca strong{display:block;color:#fff}.pc-marca span{display:block;color:#8090aa;font-size:11px;text-transform:uppercase;letter-spacing:.06em}.pc-topo-espaco{flex:1}.pc-leitura{border:1px solid rgba(34,197,94,.3);color:#86efac;background:rgba(34,197,94,.08);border-radius:999px;padding:7px 10px;font-size:11px;font-weight:800}.pc-sair,.pc-atualizar{border:1px solid #334155;background:#152238;color:#e2e8f0;border-radius:9px;padding:8px 12px;cursor:pointer}.pc-container{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:34px 0 48px}.pc-boas-vindas{display:flex;gap:20px;justify-content:space-between;align-items:flex-end;margin-bottom:24px}.pc-boas-vindas h1{margin:0 0 7px;font-size:clamp(25px,4vw,36px);color:#fff}.pc-boas-vindas p{margin:0;color:#93a2b8;line-height:1.55;max-width:720px}.pc-atualizacao{display:block;margin-top:7px;color:#74839a;font-size:11px;text-align:right}.pc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.pc-kpi,.pc-card{border-radius:16px;padding:20px;border:1px solid #20314a;background:linear-gradient(145deg,rgba(18,33,54,.95),rgba(10,21,38,.98));box-shadow:0 13px 30px rgba(0,0,0,.14)}.pc-kpi span{display:block;color:#91a0b6;font-size:12px}.pc-kpi strong{display:block;color:#fff;font-size:30px;margin-top:8px}.pc-kpi small{display:block;color:#65758d;margin-top:5px}.pc-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:16px}.pc-card h2{margin:0;color:#f8fafc;font-size:17px}.pc-card-sub{margin:5px 0 17px;color:#7f8ea5;font-size:12px}.pc-pipeline-linha{margin:14px 0}.pc-pipeline-label,.pc-campanha-item,.pc-conexao{display:flex;justify-content:space-between;gap:14px}.pc-pipeline-label{color:#b9c4d5;font-size:13px;margin-bottom:6px}.pc-barra{height:7px;border-radius:999px;background:#17263b;overflow:hidden}.pc-barra span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563eb,#22c55e)}.pc-campanha-item,.pc-conexao{align-items:center;padding:12px 0;border-bottom:1px solid #1c2d43}.pc-campanha-item strong{display:block;color:#e8edf7;font-size:13px}.pc-campanha-item span{display:block;color:#73839a;font-size:11px;margin-top:4px}.pc-campanha-item em,.pc-conexao b{font-style:normal;color:#fbbf24;background:rgba(245,158,11,.09);border:1px solid rgba(245,158,11,.2);border-radius:999px;padding:5px 8px;font-size:10px}.pc-status-on{color:#86efac!important;background:rgba(34,197,94,.08)!important;border-color:rgba(34,197,94,.24)!important}.pc-vazio{color:#7e8da3;font-size:12px;padding:16px 0;text-align:center}.pc-ia{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:16px}.pc-destaque{border-radius:14px;padding:17px;background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(37,99,235,.08));border:1px solid rgba(139,92,246,.24)}.pc-destaque h3{margin:0 0 7px;color:#ddd6fe;font-size:15px}.pc-destaque p{margin:0;color:#9faec2;line-height:1.55;font-size:12px}.pc-destaque b{color:#fff}.pc-rodape{text-align:center;color:#617188;font-size:11px;margin-top:26px}.pc-periodo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;margin-bottom:16px;padding:14px;border-radius:16px;border:1px solid #20314a;background:rgba(12,24,42,.85)}.pc-periodo-atalhos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1 1 440px}.pc-periodo-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid #2a3d58;background:#111f35;color:#cbd5e1;cursor:pointer;text-align:left;font:inherit}.pc-periodo-btn span{font-size:12px;color:#93a2b8}.pc-periodo-btn b{font-size:21px;color:#fff;line-height:1.15}.pc-periodo-btn small{font-size:10px;color:#65758d}.pc-periodo-btn:hover{border-color:#3b82f6}.pc-periodo-btn.ativo{border-color:#3b82f6;background:linear-gradient(145deg,rgba(37,99,235,.3),rgba(17,31,53,.95));box-shadow:inset 0 0 0 1px rgba(59,130,246,.35)}.pc-periodo-btn.ativo span{color:#bfdbfe}.pc-periodo-livre{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;flex:1 1 320px;justify-content:flex-end}.pc-periodo-livre label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#93a2b8}.pc-periodo-livre input{background:#0d1a2d;border:1px solid #2a3d58;color:#e2e8f0;border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;color-scheme:dark}.pc-periodo-livre.ativo input{border-color:#3b82f6}.pc-periodo-buscar{border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:9px;padding:9px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.pc-periodo-rodape{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;font-size:12px;color:#74839a}.pc-periodo-erro{color:#fca5a5!important}.pc-card-largo{grid-column:1/-1;min-width:0}.pc-tabela-wrap{overflow-x:auto;margin:0 -4px}.pc-tabela{width:100%;border-collapse:collapse;font-size:13px}.pc-tabela th{text-align:right;color:#7f8ea5;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid #1c2d43;white-space:nowrap}.pc-tabela th:first-child,.pc-tabela td:first-child{text-align:left}.pc-tabela td{text-align:right;vertical-align:top;padding:11px 10px;border-bottom:1px solid #16263b;color:#cbd5e1;white-space:nowrap}.pc-tabela td:first-child{white-space:normal;min-width:190px}.pc-tabela td strong{display:block;color:#e8edf7;font-weight:600;overflow-wrap:anywhere}.pc-tabela td span{display:block;color:#6b7b92;font-size:11px;margin-top:3px}.pc-tabela td.pc-fechados-pos{color:#86efac;font-weight:800}.pc-tabela tr.pc-sem-campanha td:first-child strong{color:#fcd34d}.pc-tabela-nota{margin:12px 0 0;color:#6b7b92;font-size:11px;line-height:1.5}@media(max-width:850px){.pc-kpis{grid-template-columns:repeat(2,1fr)}.pc-periodo-livre{justify-content:flex-start}.pc-grid{grid-template-columns:1fr}.pc-ia{grid-column:auto;grid-template-columns:1fr}.pc-boas-vindas{align-items:flex-start;flex-direction:column}.pc-leitura{display:none}}@media(max-width:520px){.pc-topo{padding:12px 14px}.pc-marca span{display:none}.pc-container{width:min(100% - 22px,1180px);padding-top:24px}.pc-kpis{gap:9px}.pc-kpi{padding:15px}.pc-kpi strong{font-size:22px}.pc-periodo{padding:12px}.pc-periodo-atalhos{grid-template-columns:repeat(2,minmax(0,1fr));flex-basis:100%}.pc-periodo-livre label{flex:1 1 130px}.pc-periodo-livre input{width:100%;box-sizing:border-box}.pc-periodo-buscar{flex:1 1 100%}.pc-tabela th,.pc-tabela td{padding:9px 6px}.pc-tabela td:first-child{min-width:120px}}
     </style>
     <header class="pc-topo"><img class="pc-logo" src="rocket-logo.png" alt=""><div class="pc-marca"><strong>Plataforma de Leads</strong><span>Painel de acompanhamento</span></div><div class="pc-topo-espaco"></div><span class="pc-leitura">Somente visualização</span><button class="pc-sair" onclick="logout()">Sair</button></header>
-    <main class="pc-container"><section class="pc-boas-vindas"><div><h1>Olá, ${escaparHtml(nome)}</h1><p>Acompanhe o andamento das campanhas, a entrada de leads e as conexões configuradas pelo seu gestor. Os dados são atualizados automaticamente.</p></div><div><button class="pc-atualizar" onclick="atualizarPainelCliente()">↻ Atualizar agora</button><small id="pc_status_atualizacao" class="pc-atualizacao">Carregando dados...</small></div></section><section class="pc-kpis"><article class="pc-kpi"><span>Campanhas ligadas</span><strong id="pc_kpi_campanhas">—</strong><small>Ligadas nas plataformas</small></article><article class="pc-kpi"><span>Leads no mês</span><strong id="pc_kpi_leads">—</strong><small id="pc_ultimo_lead">Aguardando dados</small></article><article class="pc-kpi"><span>Negócios fechados</span><strong id="pc_kpi_fechados">—</strong><small>Registrados no CRM</small></article><article class="pc-kpi"><span>Conversão geral</span><strong id="pc_kpi_conversao">—</strong><small>Fechados sobre leads</small></article></section><section class="pc-grid"><article class="pc-card"><h2>Jornada dos leads</h2><p class="pc-card-sub">Visão consolidada, sem exibir nomes ou telefones.</p><div id="pc_pipeline"></div></article><article class="pc-card"><h2>Campanhas recentes</h2><p class="pc-card-sub">Publicações e status acompanhados pelo gestor.</p><div id="pc_campanhas_recentes"></div></article><article class="pc-card"><h2>Plataformas conectadas</h2><p class="pc-card-sub">Canais de anúncio e atendimento vinculados à conta.</p><div id="pc_conexoes"></div></article><article class="pc-card"><h2>Atendimento via WhatsApp</h2><p class="pc-card-sub">Automação preparada para receber e qualificar os contatos.</p><div class="pc-destaque"><h3><b id="pc_bot_ativos">—</b> roteiro(s) ativo(s)</h3><p>O gestor configura o fluxo de atendimento e acompanha os leads que avançam pelo funil.</p></div></article><div class="pc-ia"><div class="pc-destaque"><h3>✨ IA na criação e otimização</h3><p>A inteligência artificial ajuda o gestor a <b>criar campanhas, analisar o desempenho e encontrar oportunidades de melhoria</b>. Você acompanha aqui os resultados desse trabalho.</p></div><div class="pc-destaque"><h3>🔒 Operação protegida</h3><p>Este painel foi criado para acompanhamento. Alterações em campanhas, integrações, leads e WhatsApp ficam sob responsabilidade do gestor de tráfego.</p></div></div></section><footer class="pc-rodape">Painel exclusivo de acompanhamento · Atualização automática a cada minuto</footer></main>`;
+    <main class="pc-container"><section class="pc-boas-vindas"><div><h1>Olá, ${escaparHtml(nome)}</h1><p>Acompanhe o andamento das campanhas, a entrada de leads e as conexões configuradas pelo seu gestor. Os dados são atualizados automaticamente.</p></div><div><button class="pc-atualizar" onclick="atualizarPainelCliente(true)">↻ Atualizar agora</button><small id="pc_status_atualizacao" class="pc-atualizacao">Carregando dados...</small></div></section><section class="pc-periodo" data-filtro-carregando aria-label="Período dos números"><div class="pc-periodo-atalhos"><button type="button" class="pc-periodo-btn" data-periodo="hoje" onclick="selecionarPeriodoPainelCliente('hoje')"><span>Hoje</span><b id="pc_atalho_hoje">—</b><small>leads</small></button><button type="button" class="pc-periodo-btn" data-periodo="ontem" onclick="selecionarPeriodoPainelCliente('ontem')"><span>Ontem</span><b id="pc_atalho_ontem">—</b><small>leads</small></button><button type="button" class="pc-periodo-btn" data-periodo="dias_7" onclick="selecionarPeriodoPainelCliente('dias_7')"><span>Últimos 7 dias</span><b id="pc_atalho_dias_7">—</b><small>leads</small></button><button type="button" class="pc-periodo-btn" data-periodo="dias_30" onclick="selecionarPeriodoPainelCliente('dias_30')"><span>Últimos 30 dias</span><b id="pc_atalho_dias_30">—</b><small>leads</small></button></div><div class="pc-periodo-livre"><label>De<input type="date" id="pc_periodo_inicio"></label><label>Até<input type="date" id="pc_periodo_fim"></label><button type="button" class="pc-periodo-buscar" onclick="buscarPeriodoLivrePainelCliente()">Buscar período</button></div><div class="pc-periodo-rodape"><span id="pc_periodo_texto">Carregando período...</span><span id="pc_ultimo_lead"></span></div></section><section class="pc-kpis"><article class="pc-kpi"><span>Leads</span><strong id="pc_kpi_leads">—</strong><small id="pc_kpi_leads_det">No período</small></article><article class="pc-kpi"><span>Negócios fechados</span><strong id="pc_kpi_fechados">—</strong><small id="pc_kpi_fechados_det">Pela data do fechamento</small></article><article class="pc-kpi"><span>Conversão</span><strong id="pc_kpi_conversao">—</strong><small id="pc_kpi_conversao_det">Fechados sobre leads do período</small></article><article class="pc-kpi"><span>Campanhas ligadas</span><strong id="pc_kpi_campanhas">—</strong><small>Ligadas nas plataformas</small></article><article class="pc-kpi"><span>Investimento</span><strong id="pc_kpi_investimento">—</strong><small id="pc_kpi_investimento_det">Nas plataformas de anúncio</small></article><article class="pc-kpi"><span>Custo por lead (CPL)</span><strong id="pc_kpi_cpl">—</strong><small id="pc_kpi_cpl_det">Investimento ÷ leads de anúncios</small></article><article class="pc-kpi"><span>Custo por clique (CPC)</span><strong id="pc_kpi_cpc">—</strong><small id="pc_kpi_cpc_det">Investimento ÷ cliques</small></article><article class="pc-kpi"><span>CTR</span><strong id="pc_kpi_ctr">—</strong><small id="pc_kpi_ctr_det">Cliques ÷ impressões</small></article></section><section class="pc-grid"><article class="pc-card pc-card-largo"><h2>Leads e fechados por campanha</h2><p class="pc-card-sub">De onde vieram os leads e os negócios fechados no período escolhido.</p><div id="pc_campanhas_periodo"><div class="pc-vazio">Carregando...</div></div></article><article class="pc-card"><h2>Jornada dos leads</h2><p class="pc-card-sub">Situação atual de todos os leads, sem exibir nomes ou telefones.</p><div id="pc_pipeline"></div></article><article class="pc-card"><h2>Campanhas recentes</h2><p class="pc-card-sub">Publicações e status acompanhados pelo gestor.</p><div id="pc_campanhas_recentes"></div></article><article class="pc-card"><h2>Plataformas conectadas</h2><p class="pc-card-sub">Canais de anúncio e atendimento vinculados à conta.</p><div id="pc_conexoes"></div></article><article class="pc-card"><h2>Atendimento via WhatsApp</h2><p class="pc-card-sub">Automação preparada para receber e qualificar os contatos.</p><div class="pc-destaque"><h3><b id="pc_bot_ativos">—</b> roteiro(s) ativo(s)</h3><p>O gestor configura o fluxo de atendimento e acompanha os leads que avançam pelo funil.</p></div></article><div class="pc-ia"><div class="pc-destaque"><h3>✨ IA na criação e otimização</h3><p>A inteligência artificial ajuda o gestor a <b>criar campanhas, analisar o desempenho e encontrar oportunidades de melhoria</b>. Você acompanha aqui os resultados desse trabalho.</p></div><div class="pc-destaque"><h3>🔒 Operação protegida</h3><p>Este painel foi criado para acompanhamento. Alterações em campanhas, integrações, leads e WhatsApp ficam sob responsabilidade do gestor de tráfego.</p></div></div></section><footer class="pc-rodape">Painel exclusivo de acompanhamento · Atualização automática a cada minuto</footer></main>`;
   await atualizarPainelCliente();
-  painelClienteIntervalo = setInterval(atualizarPainelCliente, 60 * 1000);
+  painelClienteIntervalo = setInterval(() => atualizarPainelCliente(), 60 * 1000);
 }
 
 async function init() {
@@ -62363,7 +62503,7 @@ async function criarLookalike() {
 <link rel="stylesheet" href="tutorial-meta-conta.css">
 <script src="tutorial-meta-conta.js"></script>
 <link rel="stylesheet" href="assistente-contas.css?v=20261017">
-<script src="recursos-corretor.js?v=20261127-dicas-botoes"></script>
+<script src="recursos-corretor.js?v=20261201-painel-periodo"></script>
 <script src="voip-custos.js"></script>
 <script src="contrato-plataforma.js?v=20261018-contrato"></script>
 <script src="seletor-mes.js?v=20261020"></script>

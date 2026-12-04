@@ -16340,6 +16340,33 @@ body.tema-claro .ia-resumo-panel {
 }
 .banner-ia-textarea:focus { outline: none; border-color: rgba(124,92,255,0.5); }
 
+/* Aba "Modelos prontos" (criativo sem IA: imagem do usuário + texto em caixas de destaque) */
+.banner-ia-campo textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border: 1px solid rgba(148,163,184,0.24);
+  border-radius: 8px;
+  background: rgba(15,23,42,0.84);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+.banner-ia-campo input[type="color"] { height: 36px; padding: 3px; cursor: pointer; }
+.banner-ia-campo small { color: #64748b; font-size: 11px; line-height: 1.4; }
+.banner-ia-modelo-sugestao {
+  white-space: pre-wrap;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(15,23,42,0.6);
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .banner-ia-exemplos {
   display: flex;
   flex-wrap: wrap;
@@ -59975,9 +60002,12 @@ async function enviarFeedback() {
       <button class="banner-ia-tab" id="banner_tab_editar" onclick="selecionarModoBanner('editar')">
         Editar existente
       </button>
+      <button class="banner-ia-tab" id="banner_tab_modelo" onclick="selecionarModoBanner('modelo')">
+        Modelos prontos
+      </button>
     </div>
 
-    <div class="banner-ia-briefing banner-ia-briefing-simples">
+    <div class="banner-ia-briefing banner-ia-briefing-simples" id="banner_ia_briefing_ia">
       <div class="banner-ia-briefing-titulo">Configuração do criativo</div>
       <div class="banner-ia-briefing-grid">
         <div class="banner-ia-campo" id="banner_ia_nicho_wrap">
@@ -60079,6 +60109,86 @@ async function enviarFeedback() {
           placeholder="Ex: Troque o fundo para azul, mantenha o produto e adicione o texto 'Oferta especial' no topo."
         ></textarea>
 
+      </div>
+    </div>
+
+    <!-- ── MODO MODELOS PRONTOS (sem IA) ── -->
+    <div id="banner_modo_modelo" style="display:none;">
+      <div class="banner-ia-info banner-ia-info-simples">
+        Monte a peça no formato que mais vende: <strong>foto ou print do seu produto ao fundo</strong>,
+        frases em caixas de destaque, lista curta do que a pessoa recebe e uma faixa com a oferta.
+        O texto sai exatamente como você digitar — sem IA e sem gastar seu limite.
+      </div>
+
+      <div class="banner-ia-briefing" style="margin-top:14px;">
+        <div class="banner-ia-briefing-grid">
+          <div class="banner-ia-campo">
+            <label for="banner_modelo_tipo">Modelo</label>
+            <select id="banner_modelo_tipo" onchange="atualizarCamposModeloCriativo(true)">
+              <option value="checklist">Checklist — lista do que a pessoa recebe</option>
+              <option value="preco">Preço em destaque</option>
+              <option value="gancho">Gancho — só a promessa</option>
+            </select>
+          </div>
+          <div class="banner-ia-campo">
+            <label for="banner_modelo_formato">Onde será usado?</label>
+            <select id="banner_modelo_formato">
+              <option value="stories">Stories, Reels e TikTok (9:16)</option>
+              <option value="feed">Feed vertical (4:5)</option>
+              <option value="quadrado">Quadrado (1:1)</option>
+            </select>
+          </div>
+          <div class="banner-ia-campo full">
+            <small id="banner_modelo_descricao"></small>
+          </div>
+
+          <div class="banner-ia-campo full">
+            <div class="banner-ia-label" style="margin-bottom:6px;">Imagem de fundo <span class="banner-ia-label-opcional">opcional</span></div>
+            <div id="banner_ia_grid_modelo" class="banner-ia-imagens-grid"></div>
+            <p class="banner-ia-sem-imagens" id="banner_ia_vazio_modelo" style="display:none;">
+              Nenhuma imagem no carrossel. Anexe uma abaixo ou deixe em branco para usar um fundo de cor.
+            </p>
+            <label class="banner-ia-anexar-externa">
+              📎 Anexar imagem do computador
+              <input type="file" accept="image/*" style="display:none;" onchange="anexarImagemExternaBanner('modelo', this)">
+            </label>
+            <small>O que mais funciona: print do seu sistema ou foto real do produto em uso.</small>
+          </div>
+
+          <div class="banner-ia-campo full">
+            <label for="banner_modelo_titulo">Título (a promessa principal)</label>
+            <input id="banner_modelo_titulo" type="text" maxlength="90" placeholder="Ex: Descubra qual anúncio realmente vende">
+          </div>
+          <div class="banner-ia-campo full">
+            <label for="banner_modelo_subtitulo">Frase de apoio <span class="banner-ia-label-opcional">opcional</span></label>
+            <input id="banner_modelo_subtitulo" type="text" maxlength="90" placeholder="Ex: Pare de otimizar só por quantidade de leads">
+          </div>
+          <div class="banner-ia-campo full" id="banner_modelo_itens_wrap">
+            <label for="banner_modelo_itens">Lista do que a pessoa recebe (um item por linha, até 5)</label>
+            <textarea id="banner_modelo_itens" rows="5" placeholder="Ex:&#10;Origem de cada lead&#10;CRM com funil de vendas&#10;Relatório por campanha&#10;Assinatura acessível"></textarea>
+            <small>Itens curtos (até 36 caracteres) ficam melhores.</small>
+          </div>
+          <div class="banner-ia-campo full">
+            <label for="banner_modelo_destaque">Faixa de destaque (oferta ou chamada)</label>
+            <input id="banner_modelo_destaque" type="text" maxlength="32" placeholder="Ex: Faça um teste grátis">
+          </div>
+
+          <div class="banner-ia-campo">
+            <label for="banner_modelo_estilo">Caixas de texto</label>
+            <select id="banner_modelo_estilo">
+              <option value="escuro">Fundo escuro, letra branca</option>
+              <option value="claro">Fundo branco, letra preta</option>
+            </select>
+          </div>
+          <div class="banner-ia-campo">
+            <label for="banner_modelo_cor_destaque">Cor da faixa de destaque</label>
+            <input id="banner_modelo_cor_destaque" type="color" value="#4ade80">
+          </div>
+          <div class="banner-ia-campo" id="banner_modelo_cor_fundo_wrap">
+            <label for="banner_modelo_cor_fundo">Cor do fundo (sem imagem)</label>
+            <input id="banner_modelo_cor_fundo" type="color" value="#0f172a">
+          </div>
+        </div>
       </div>
     </div>
 
@@ -60542,6 +60652,7 @@ let _modoBanner = "gerar";
 let _bannerLoadingIntervalo = null;
 
 function _textoBotaoGerarBanner() {
+  if (_modoBanner === "modelo") return "🎨 Montar criativo";
   return _modoBanner === "editar"
     ? "✨ Pesquisar e editar"
     : "✨ Pesquisar e gerar";
@@ -60551,8 +60662,15 @@ function selecionarModoBanner(modo) {
   _modoBanner = modo;
   document.getElementById("banner_tab_gerar").classList.toggle("ativo", modo === "gerar");
   document.getElementById("banner_tab_editar").classList.toggle("ativo", modo === "editar");
+  document.getElementById("banner_tab_modelo")?.classList.toggle("ativo", modo === "modelo");
   document.getElementById("banner_modo_gerar").style.display = modo === "gerar" ? "" : "none";
   document.getElementById("banner_modo_editar").style.display = modo === "editar" ? "" : "none";
+  const secaoModelo = document.getElementById("banner_modo_modelo");
+  if (secaoModelo) secaoModelo.style.display = modo === "modelo" ? "" : "none";
+  // O briefing (nicho, formato, opções de IA) só vale para as abas que usam IA.
+  const briefingIA = document.getElementById("banner_ia_briefing_ia");
+  if (briefingIA) briefingIA.style.display = modo === "modelo" ? "none" : "";
+  if (modo === "modelo") atualizarCamposModeloCriativo(false);
   document.getElementById("banner_ia_feedback").style.display = "none";
   document.getElementById("banner_ia_preview_wrap").style.display = "none";
   document.getElementById("banner_ia_loading").classList.remove("ativo");
@@ -60855,9 +60973,11 @@ async function anexarImagemExternaBanner(modo, inputEl) {
   const arquivo = inputEl.files?.[0];
   if (!arquivo) return;
 
-  const modoEditar = modo === "editar";
-  const grid = document.getElementById(modoEditar ? "banner_ia_grid_editar" : "banner_ia_grid_gerar");
-  const vazio = document.getElementById(modoEditar ? "banner_ia_vazio_editar" : "banner_ia_vazio_gerar");
+  // "editar" e "modelo" escolhem uma imagem só; "gerar" aceita várias como referência.
+  const sufixo = modo === "editar" ? "editar" : modo === "modelo" ? "modelo" : "gerar";
+  const modoEditar = sufixo !== "gerar";
+  const grid = document.getElementById(`banner_ia_grid_${sufixo}`);
+  const vazio = document.getElementById(`banner_ia_vazio_${sufixo}`);
   if (!grid) return;
 
   try {
@@ -60926,8 +61046,13 @@ async function abrirModalGerarBanner() {
 
   document.getElementById("banner_tab_gerar").classList.add("ativo");
   document.getElementById("banner_tab_editar").classList.remove("ativo");
+  document.getElementById("banner_tab_modelo")?.classList.remove("ativo");
   document.getElementById("banner_modo_gerar").style.display = "";
   document.getElementById("banner_modo_editar").style.display = "none";
+  const secaoModelo = document.getElementById("banner_modo_modelo");
+  if (secaoModelo) secaoModelo.style.display = "none";
+  const briefingIA = document.getElementById("banner_ia_briefing_ia");
+  if (briefingIA) briefingIA.style.display = "";
   document.getElementById("banner_ia_preview_wrap").style.display = "none";
   document.getElementById("banner_ia_loading").classList.remove("ativo");
   const feedback = document.getElementById("banner_ia_feedback");
@@ -60942,6 +61067,8 @@ async function abrirModalGerarBanner() {
 
   _preencherGridBanner("banner_ia_grid_gerar", "banner_ia_vazio_gerar", false);
   _preencherGridBanner("banner_ia_grid_editar", "banner_ia_vazio_editar", true);
+  _preencherGridBanner("banner_ia_grid_modelo", "banner_ia_vazio_modelo", true);
+  _prepararModeloCriativoComContexto();
 
   modal.classList.add("active");
 }
@@ -60977,7 +61104,200 @@ async function _imagensParaBase64(divs) {
   return resultados.filter(Boolean);
 }
 
+// ── Modelos prontos (sem IA) ─────────────────────────────────────────────────
+const _MODELOS_CRIATIVO_INFO = {
+  checklist: {
+    descricao: "Título, lista do que a pessoa recebe e faixa de destaque embaixo (ex.: TESTE GRÁTIS).",
+    destaque: "Ex: Faça um teste grátis",
+    estilo: "escuro"
+  },
+  preco: {
+    descricao: "Título e a oferta com o valor logo abaixo, deixando o restante da imagem aparecer.",
+    destaque: "Ex: Acesse por R$ 97/mês",
+    estilo: "claro"
+  },
+  gancho: {
+    descricao: "Só a promessa em destaque sobre a foto, com uma faixa de chamada opcional.",
+    destaque: "Ex: Teste 7 dias grátis (opcional)",
+    estilo: "escuro"
+  }
+};
+
+function atualizarCamposModeloCriativo(trocouModelo) {
+  const tipo = document.getElementById("banner_modelo_tipo")?.value || "checklist";
+  const info = _MODELOS_CRIATIVO_INFO[tipo] || _MODELOS_CRIATIVO_INFO.checklist;
+  const descricao = document.getElementById("banner_modelo_descricao");
+  if (descricao) descricao.textContent = info.descricao;
+  const itensWrap = document.getElementById("banner_modelo_itens_wrap");
+  if (itensWrap) itensWrap.style.display = tipo === "checklist" ? "" : "none";
+  const destaque = document.getElementById("banner_modelo_destaque");
+  if (destaque) destaque.placeholder = info.destaque;
+  // Ao trocar de modelo, volta ao estilo de caixa que costuma funcionar melhor nele.
+  if (trocouModelo) {
+    const estilo = document.getElementById("banner_modelo_estilo");
+    if (estilo) estilo.value = info.estilo;
+  }
+}
+
+// Formato inicial conforme a rede que o usuário está configurando na campanha.
+function _prepararModeloCriativoComContexto() {
+  const mapa = { tiktok_vertical: "stories", instagram_feed: "feed" };
+  const formato = document.getElementById("banner_modelo_formato");
+  if (formato) formato.value = mapa[_formatoCriativoSugeridoPelaTela()] || "quadrado";
+  atualizarCamposModeloCriativo(false);
+}
+
+// Reduz a imagem escolhida antes de enviar: o servidor só precisa de ~2400 px no maior lado, e
+// prints/fotos de celular passam de 10 MB. Achata transparência em branco (JPEG não tem alfa).
+function _imagemParaModeloBase64(src, ladoMax = 2400) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const escala = Math.min(1, ladoMax / Math.max(img.naturalWidth, img.naturalHeight));
+      const largura = Math.max(1, Math.round(img.naturalWidth * escala));
+      const altura = Math.max(1, Math.round(img.naturalHeight * escala));
+      const canvas = document.createElement("canvas");
+      canvas.width = largura;
+      canvas.height = altura;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, largura, altura);
+      ctx.drawImage(img, 0, 0, largura, altura);
+      resolve(canvas.toDataURL("image/jpeg", 0.92).split(",")[1]);
+    };
+    img.onerror = () => reject(new Error("imagem"));
+    img.src = src;
+  });
+}
+
+function _renderizarSugestaoAnuncioModelo(sugestao) {
+  const container = document.getElementById("banner_ia_resultado_meta");
+  if (!container) return;
+  container.replaceChildren();
+  if (!sugestao || !sugestao.texto_principal) {
+    container.style.display = "none";
+    return;
+  }
+
+  const titulo = document.createElement("div");
+  const strong = document.createElement("strong");
+  strong.textContent = "Texto sugerido para o anúncio";
+  titulo.appendChild(strong);
+  container.appendChild(titulo);
+
+  const texto = document.createElement("div");
+  texto.className = "banner-ia-modelo-sugestao";
+  texto.textContent = String(sugestao.texto_principal);
+  container.appendChild(texto);
+
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.className = "btn-primary";
+  botao.style.cssText = "align-self:flex-start;padding:7px 14px;font-size:12px;";
+  botao.textContent = "Copiar texto";
+  botao.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(String(sugestao.texto_principal));
+      botao.textContent = "Copiado ✓";
+    } catch (_) {
+      botao.textContent = "Selecione o texto e copie";
+    }
+    setTimeout(() => { botao.textContent = "Copiar texto"; }, 2000);
+  });
+  container.appendChild(botao);
+
+  const dica = document.createElement("div");
+  dica.textContent = "Cole no campo de texto da campanha. A imagem chama a atenção; o texto repete a promessa e a lista.";
+  container.appendChild(dica);
+
+  container.style.display = "flex";
+}
+
+async function gerarCriativoModelo() {
+  const valor = id => (document.getElementById(id)?.value || "").trim();
+  const feedback = document.getElementById("banner_ia_feedback");
+  const btn = document.getElementById("btn_executar_gerar_banner");
+  const previewWrap = document.getElementById("banner_ia_preview_wrap");
+  const loading = document.getElementById("banner_ia_loading");
+  const loadingTexto = document.getElementById("banner_ia_loading_texto");
+  const mostrarErro = msg => {
+    if (feedback) { feedback.textContent = msg; feedback.style.display = "block"; }
+  };
+
+  const modelo = valor("banner_modelo_tipo") || "checklist";
+  const titulo = valor("banner_modelo_titulo");
+  const itens = valor("banner_modelo_itens").split("\n").map(s => s.trim()).filter(Boolean);
+  const destaque = valor("banner_modelo_destaque");
+
+  if (feedback) { feedback.style.display = "none"; feedback.textContent = ""; }
+  if (!titulo) return mostrarErro("Escreva o título do criativo.");
+  if (modelo === "checklist" && itens.length === 0) return mostrarErro("Escreva ao menos um item da lista.");
+  if (modelo === "preco" && !destaque) return mostrarErro("Escreva a oferta com o valor.");
+  if (itens.length > 5) return mostrarErro("A lista aceita até 5 itens. Remova os que sobrarem.");
+  if (itens.some(item => item.length > 36)) return mostrarErro("Cada item da lista deve ter até 36 caracteres.");
+
+  const token = localStorage.getItem("token");
+  if (!token) return;
+
+  const grid = document.getElementById("banner_ia_grid_modelo");
+  const escolhida = grid ? grid.querySelector(".banner-ia-imagem-item.selecionada") : null;
+
+  if (btn) { btn.disabled = true; btn.textContent = "Montando..."; }
+  if (previewWrap) previewWrap.style.display = "none";
+  if (loadingTexto) loadingTexto.textContent = "Montando o criativo...";
+  if (loading) loading.classList.add("ativo");
+
+  try {
+    let imagemBase64 = "";
+    if (escolhida?.dataset.src) {
+      try {
+        imagemBase64 = await _imagemParaModeloBase64(escolhida.dataset.src);
+      } catch (_) {
+        return mostrarErro("Não consegui ler a imagem escolhida. Tente outra.");
+      }
+    }
+
+    const res = await fetch(`${API}/criativos/modelo`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+      body: JSON.stringify({
+        modelo,
+        formato: valor("banner_modelo_formato") || "stories",
+        titulo,
+        subtitulo: valor("banner_modelo_subtitulo"),
+        itens,
+        destaque,
+        estilo_caixa: valor("banner_modelo_estilo") || "escuro",
+        cor_destaque: valor("banner_modelo_cor_destaque"),
+        cor_fundo: valor("banner_modelo_cor_fundo"),
+        imagem_base64: imagemBase64
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok || data.error) {
+      return mostrarErro(typeof data.error === "string" ? data.error : "Não foi possível montar o criativo.");
+    }
+    if (!data.imagem_base64) return mostrarErro("Imagem não retornada pelo servidor.");
+
+    _bannerGeradoBase64 = data.imagem_base64;
+    _bannerGeradoMeta = data;
+    const preview = document.getElementById("banner_ia_preview_img");
+    if (preview) preview.src = `data:image/png;base64,${data.imagem_base64}`;
+    _renderizarSugestaoAnuncioModelo(data.sugestao_anuncio);
+    if (previewWrap) previewWrap.style.display = "flex";
+  } catch (err) {
+    console.error("GERAR CRIATIVO MODELO:", err);
+    mostrarErro("Erro de conexão ao montar o criativo.");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = _textoBotaoGerarBanner(); }
+    if (loading) loading.classList.remove("ativo");
+  }
+}
+
 async function gerarBannerComIA() {
+  if (_modoBanner === "modelo") return gerarCriativoModelo();
+
   const isEditar = _modoBanner === "editar";
   const promptId = isEditar ? "banner_ia_prompt_editar" : "banner_ia_prompt_gerar";
   const gridId   = isEditar ? "banner_ia_grid_editar"   : "banner_ia_grid_gerar";

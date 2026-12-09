@@ -1,0 +1,29 @@
+/* Admin → Financeiro dos Usuários: lançamento do gestor com valor por cliente (lancamento-por-cliente.js).
+   A caixa usa .fin-contrato (contrato-plataforma.css) como base. Tudo preso ao #financeiro_por_cliente
+   para vencer o ".card label" / ".card input" globais (display:block, width:100%). */
+#financeiro_por_cliente .fin-pc-sub {display:block;font-size:12px;color:#94a3b8;margin-top:2px;}
+#financeiro_por_cliente .fin-pc-chave {display:flex;align-items:center;gap:6px;font-size:13px;color:#e2e8f0;cursor:pointer;white-space:nowrap;margin:0;}
+#financeiro_por_cliente .fin-pc-chave input {width:auto;margin:0;}
+#financeiro_por_cliente .fin-pc-nota {margin:0 0 10px;}
+#financeiro_por_cliente .fin-pc-todos {display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+#financeiro_por_cliente .fin-pc-todos .fin-contrato-campo {display:flex;width:170px;margin:0;}
+#financeiro_por_cliente .fin-pc-lista {display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 10px;}
+#financeiro_por_cliente .fin-pc-linha {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);}
+#financeiro_por_cliente .fin-pc-linha.fin-pc-desmarcado {opacity:.5;}
+#financeiro_por_cliente .fin-pc-cliente {display:flex;align-items:center;gap:8px;min-width:0;margin:0;cursor:pointer;font-size:13px;color:#e2e8f0;}
+#financeiro_por_cliente .fin-pc-cliente input {width:auto;margin:0;flex:none;}
+#financeiro_por_cliente .fin-pc-cliente > span {min-width:0;overflow:hidden;}
+#financeiro_por_cliente .fin-pc-cliente b {font-weight:600;}
+#financeiro_por_cliente .fin-pc-cliente small {display:block;font-size:11px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#financeiro_por_cliente .fin-pc-inativo {font-style:normal;font-size:10px;font-weight:700;color:#fcd34d;}
+#financeiro_por_cliente .fin-pc-valor-rotulo {display:flex;align-items:center;gap:6px;flex:none;margin:0;}
+#financeiro_por_cliente .fin-pc-rs {font-size:12px;color:#94a3b8;}
+#financeiro_por_cliente .fin-pc-valor {width:110px;margin:0;}
+#financeiro_por_cliente .fin-pc-total {margin:10px 0 0;font-size:13px;color:#e2e8f0;}
+#financeiro_por_cliente .fin-pc-total:empty {display:none;}
+#financeiro_por_cliente .fin-pc-erro {margin-left:6px;color:#fca5a5;}
+#financeiro_novo_valor[readonly] {opacity:.75;cursor:not-allowed;}
+body.tema-claro #financeiro_por_cliente :is(.fin-pc-chave,.fin-pc-cliente,.fin-pc-total) {color:#1e293b;}
+body.tema-claro #financeiro_por_cliente .fin-pc-linha {background:rgba(15,23,42,.03);border-color:rgba(15,23,42,.1);}
+body.tema-claro #financeiro_por_cliente .fin-pc-inativo {color:#92400e;}
+body.tema-claro #financeiro_por_cliente .fin-pc-erro {color:#b91c1c;}

@@ -17823,6 +17823,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
 <link rel="stylesheet" href="servicos-visuais.css">
 <link rel="stylesheet" href="configuracoes-visuais.css">
 <link rel="stylesheet" href="contrato-plataforma.css?v=20261018-contrato">
+<link rel="stylesheet" href="lancamento-por-cliente.css?v=20261209">
 <link rel="stylesheet" href="seletor-mes.css?v=20261020">
 <link rel="stylesheet" href="filtro-carregando.css?v=20261118">
 <link rel="stylesheet" href="meta-conjuntos-ui.css?v=20261015-metricas-hoje">
@@ -22447,6 +22448,9 @@ body.tema-claro #card-campanhas .campanha-card:hover {
 
           <div id="financeiro_contrato_condicoes"></div>
 
+          <!-- Gestor de tráfego: valor por cliente (lancamento-por-cliente.js) -->
+          <div id="financeiro_por_cliente"></div>
+
           <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;">
             <div>
               <label style="display:block;font-size:12px;color:#9ca3af;margin-bottom:4px;">Data de referência</label>
@@ -24645,7 +24649,10 @@ function renderItensFaturaGestor(l, admin = false) {
   const plural = (n, um, varios) => `${n} ${Number(n) === 1 ? um : varios}`;
   const linhas = itens.map(item => {
     let extra = "";
-    if (item.tipo === "clientes" && Array.isArray(item.detalhes?.clientes)) {
+    // Lançamento por cliente: uma linha por cliente, o nome já está na descrição.
+    if (item.tipo === "clientes" && item.cliente_id !== null && item.cliente_id !== undefined) {
+      extra = "";
+    } else if (item.tipo === "clientes" && Array.isArray(item.detalhes?.clientes)) {
       extra = `<div style="font-size:11px;color:#94a3b8;margin-top:3px;">${Number(item.quantidade)} × ${formatarMoeda(item.valor_unitario)} · ${item.detalhes.clientes.map(c => escaparHtml(c.nome || c.email || "")).join(", ")}</div>`;
     } else if (item.tipo === "voip" && item.detalhes) {
       const d = item.detalhes;
@@ -24661,7 +24668,10 @@ function renderItensFaturaGestor(l, admin = false) {
     const negativo = Number(item.valor_total) < 0;
     return `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,0.06);"><div style="min-width:0;"><div style="font-size:13px;color:#e2e8f0;">${escaparHtml(item.descricao)}</div>${extra}</div><strong style="font-size:13px;white-space:nowrap;color:${negativo ? "#86efac" : "#e2e8f0"};">${formatarMoeda(item.valor_total)}</strong></div>`;
   }).join("");
-  const titulo = l?.competencia ? `Detalhe da fatura · ${escaparHtml(formatarMesReferencia(l.competencia))}` : "Detalhe";
+  const porCliente = itens.filter(item => item.tipo === "clientes" && item.cliente_id !== null && item.cliente_id !== undefined).length;
+  const titulo = l?.competencia
+    ? `Detalhe da fatura · ${escaparHtml(formatarMesReferencia(l.competencia))}`
+    : porCliente ? `Valor por cliente · ${porCliente} ${porCliente === 1 ? "cliente" : "clientes"}` : "Detalhe";
   return `<div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);"><div style="font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:2px;">${titulo}</div>${linhas}</div>`;
 }
 
@@ -24868,6 +24878,8 @@ async function abrirDetalheFinanceiroUsuario(usuarioId, nome) {
 
   // Condições do contrato (contrato-plataforma.js): também sugerem valor e PIX do lançamento.
   if (typeof carregarCondicoesContratoAdmin === "function") carregarCondicoesContratoAdmin(usuarioId);
+  // Gestor de tráfego: lista os clientes dele para lançar com valor por cliente.
+  if (typeof carregarLancamentoPorCliente === "function") carregarLancamentoPorCliente(usuarioId);
   await carregarHistoricoFinanceiroUsuario();
   detalhe?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -25013,6 +25025,7 @@ function renderFormEdicaoLancamentoFinanceiro(l) {
         </div>
       </div>
       ${l.origem === "cobranca_gestor" ? `<p style="font-size:11px;color:#94a3b8;margin:8px 0 0;">Fatura automática do gestor: mudar o valor cria um item de ajuste (desconto ou acréscimo) no detalhe que ele vê.</p>` : ""}
+      ${l.origem !== "cobranca_gestor" && Array.isArray(l.itens) && l.itens.length ? `<p style="font-size:11px;color:#94a3b8;margin:8px 0 0;">Lançamento por cliente: mudar o valor aqui cria um item de ajuste (desconto ou acréscimo). Para trocar o valor de um cliente, lance de novo na mesma data.</p>` : ""}
       <div style="display:flex;gap:8px;margin-top:10px;">
         <button class="btn" onclick="salvarEdicaoLancamentoFinanceiro(${l.id})">Salvar</button>
         <button type="button" class="btn-video-anuncio" onclick="cancelarEdicaoLancamentoFinanceiro()">Cancelar</button>
@@ -25102,12 +25115,18 @@ async function lancarCobrancaFinanceiroUsuario() {
   if (!token || !_financeiroUsuarioSelecionadoId) return;
 
   const mes = valorCampo("financeiro_novo_mes");
-  const valor = Number(valorCampo("financeiro_novo_valor"));
+  // Gestor com "Lançar por cliente" marcado (lancamento-por-cliente.js): o valor é a soma dos clientes.
+  const porCliente = typeof lancamentoPorClienteAtual === "function" ? lancamentoPorClienteAtual() : null;
+  const valor = porCliente ? porCliente.total : Number(valorCampo("financeiro_novo_valor"));
   const observacao = valorCampo("financeiro_novo_observacao");
   const pixChave = valorCampo("financeiro_novo_pix");
 
   if (!mes) {
     alert("Escolha a data de referência.");
+    return;
+  }
+  if (porCliente?.erro) {
+    alert(porCliente.erro);
     return;
   }
   if (!valor || valor <= 0) {
@@ -25124,7 +25143,8 @@ async function lancarCobrancaFinanceiroUsuario() {
         mes_referencia: mes,
         valor,
         observacao,
-        pix_chave: pixChave
+        pix_chave: pixChave,
+        ...(porCliente ? { clientes: porCliente.clientes } : {})
       })
     });
     const data = await res.json().catch(() => ({}));
@@ -62832,6 +62852,7 @@ async function criarLookalike() {
 <script src="recursos-corretor.js?v=20261201-painel-periodo"></script>
 <script src="voip-custos.js"></script>
 <script src="contrato-plataforma.js?v=20261018-contrato"></script>
+<script src="lancamento-por-cliente.js?v=20261209"></script>
 <script src="seletor-mes.js?v=20261020"></script>
 <script src="filtro-carregando.js?v=20261118"></script>
 <script src="assistente-contas-regras.js?v=20261009"></script>

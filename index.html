@@ -17831,6 +17831,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
 <link rel="stylesheet" href="meta-distribuicao-ui.css?v=20261014-distribuicao1">
 <link rel="stylesheet" href="leads-whatsapp-receptor-ui.css?v=20261014-numero-receptor1">
 <link rel="stylesheet" href="google-perfil.css">
+<link rel="stylesheet" href="meta-detalhes-ui.css?v=20261209">
 </head>
 
 <body>
@@ -29355,9 +29356,11 @@ function formatarMoeda(valor) {
 }
 
 function metaContaTemDebito(conta) {
+  // Saldo pré-pago zerado também vem com erro_pagamento (ver /meta/status-completo),
+  // mas não é dívida: sem esta exceção o modal mostrava "Débito pendente: -R$ 0,00".
   return Boolean(
     conta?.pendencia_pagamento ||
-    conta?.erro_pagamento
+    (conta?.erro_pagamento && !conta?.saldo_zerado)
   );
 }
 
@@ -29448,16 +29451,17 @@ function montarSeletorContaAnunciosMeta(data) {
 
   if (!contas.length) {
     return `
-      <div style="padding:9px 12px;background:rgba(251,191,36,0.07);border:1px solid rgba(251,191,36,0.25);border-radius:8px;font-size:12px;">
-        <span style="color:#fbbf24;font-weight:600;">⚠️ Nenhuma conta de anúncios encontrada.</span>
-        <span style="color:#fde68a;"> Para criar campanhas é necessário ter uma conta de anúncios ativa na Meta.</span>
+      <div class="mx-contas-aviso">
+        <strong>⚠️ Nenhuma conta de anúncios encontrada.</strong>
+        Para criar campanhas é necessário ter uma conta de anúncios ativa na Meta.
       </div>
       ${selectOculto}
     `;
   }
 
-  const linhas = contas.map(c => {
-    const ativa = c.id === contaSelecionadaId;
+  // A conta em uso já aparece em destaque no modal (cartão "Conta em uso");
+  // aqui ficam só as outras, para trocar. Sem conta escolhida, mostra todas.
+  const linhas = contas.filter(c => !contaSelecionadaId || c.id !== contaSelecionadaId).map(c => {
     const idLimpo = String(c.id || "").replace(/^act_/, "");
     const moeda = c.moeda ? ` · ${escaparHtmlMeta(c.moeda)}` : "";
     const gerenciarUrl = idLimpo
@@ -29465,19 +29469,14 @@ function montarSeletorContaAnunciosMeta(data) {
       : "https://www.facebook.com/adsmanager/manage/accounts";
 
     return `
-      <div class="meta-acct-row ${ativa ? "is-active" : ""}">
+      <div class="meta-acct-row">
         <div class="meta-acct-info">
           <div class="meta-acct-name">${escaparHtmlMeta(c.nome || c.id)}</div>
           <div class="meta-acct-meta">${escaparHtmlMeta(idLimpo)}${moeda}</div>
         </div>
         <div class="meta-acct-actions">
-          ${ativa
-            ? `<span style="font-size:10px;font-weight:700;color:#4ade80;padding:4px 2px;white-space:nowrap;">✓ Em uso</span>`
-            : `<button type="button" onclick="usarContaAnunciosMeta(${argJsInline(c.id)}, this)" style="padding:4px 9px;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.35);color:#a5b4fc;border-radius:6px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;">Usar conta</button>`
-          }
-          <a href="${gerenciarUrl}" target="_blank" rel="noopener"
-            style="padding:4px 9px;background:rgba(24,119,242,0.12);border:1px solid rgba(24,119,242,0.3);color:#60a5fa;border-radius:6px;font-size:10.5px;font-weight:700;text-decoration:none;white-space:nowrap;"
-          >Gerenciar →</a>
+          ${linkMetaDetalhes("Gerenciar", gerenciarUrl)}
+          <button type="button" class="mx-btn mx-btn--mini" onclick="usarContaAnunciosMeta(${argJsInline(c.id)}, this)">Usar esta conta</button>
         </div>
       </div>
     `;
@@ -29485,13 +29484,11 @@ function montarSeletorContaAnunciosMeta(data) {
 
   const aviso = data.selecao_conta_anuncios_pendente
     ? "Escolha a conta que a plataforma deve usar antes de sincronizar ou criar campanhas."
-    : contas.length > 1
-    ? "Troque a conta ativa quando a conexão Meta tiver mais de uma conta disponível."
     : "";
 
   return `
-    <div class="meta-acct-list">${linhas}</div>
-    ${aviso ? `<small style="display:block;margin-top:7px;color:#94a3b8;line-height:1.4;">${aviso}</small>` : ""}
+    ${aviso ? `<div class="mx-contas-aviso" style="margin:0 0 8px;">${aviso}</div>` : ""}
+    ${linhas ? `<div class="meta-acct-list">${linhas}</div>` : ""}
     ${selectOculto}
   `;
 }
@@ -47199,46 +47196,6 @@ function renderPagamentoGoogle(dataStatus) {
     </p>`;
 }
 
-function renderPagamentoMeta(conta) {
-  if (!conta) {
-    return hubResumoAlerta("Não foi possível consultar o faturamento desta conta no momento.", "warn");
-  }
-
-  const modalidadeTexto = conta.tipo_pagamento === "manual_pre_pago" ? "Manual / pré-pago (PIX, boleto ou saldo)"
-    : conta.tipo_pagamento === "metodo_detectado" ? "Cobrança automática (cartão)"
-    : "Não identificada";
-
-  const itens = [
-    hubResumoItem("Conta de anúncios", conta.nome || conta.id || "—"),
-    hubResumoItem("Modalidade", modalidadeTexto),
-    hubResumoItem("Status da conta", conta.ativa ? "Ativa" : (conta.motivo_desativacao || "Inativa"), conta.ativa ? "sucesso" : "erro"),
-    hubResumoItem("Moeda", conta.moeda || "—"),
-    hubResumoItem(
-      rotuloSaldoMeta(conta),
-      formatarSaldoMeta(conta),
-      metaContaTemDebito(conta) ? "erro" : conta.saldo_zerado ? "alerta" : "sucesso"
-    ),
-  ];
-
-  if (conta.business_nome) {
-    itens.push(hubResumoItem("Business Manager", conta.business_nome));
-  }
-  if (conta.limite_gastos !== null && conta.limite_gastos !== undefined) {
-    itens.push(hubResumoItem("Gasto acumulado", formatarMoeda(conta.gasto_periodo_atual || 0)));
-    itens.push(hubResumoItem("Limite de gastos", formatarMoeda(conta.limite_gastos)));
-  }
-  if (conta.gasto_cartao_estimado !== null && conta.gasto_cartao_estimado !== undefined) {
-    itens.push(hubResumoItem("Gasto estimado no cartão", formatarMoeda(conta.gasto_cartao_estimado), "alerta"));
-  }
-
-  return `
-    <div class="integ-resumo-grid" style="margin-bottom:9px;">${itens.join("")}</div>
-    ${conta.erro_pagamento
-      ? hubResumoAlerta(conta.erro_pagamento, "warn")
-      : hubResumoAlerta("Dados de pagamento atualizados diretamente pela Meta.", "ok")}
-  `;
-}
-
 async function carregarStatusGoogle() {
   const token = localStorage.getItem("token");
   if (!token) return;
@@ -48732,17 +48689,15 @@ function renderizarSeletorInstagramConta(data) {
   if (!candidatos.length) {
     const nomeConta = escaparHtmlMeta(data.conta_anuncios?.nome || "");
     return `
-      <div class="meta-ig-sem-conta" style="margin-top:6px;padding:8px 9px;background:rgba(250,204,21,0.08);border:1px solid rgba(250,204,21,0.3);border-radius:8px;">
-        <div style="font-size:11px;font-weight:700;color:#facc15;margin-bottom:3px;">⚠️ Nenhum Instagram ligado à conta "${nomeConta}"</div>
-        <div style="font-size:10.5px;color:#fde68a;line-height:1.6;">
-          Nenhum Instagram está liberado para essa conta de anúncios nem vinculado às Páginas dela. Para anunciar no Instagram:
-          <ol style="margin:4px 0 0 16px;padding:0;">
-            <li>No portfólio da empresa na Meta (Configurações do negócio → Contas → Contas do Instagram), adicione o Instagram.</li>
-            <li>Vincule esse Instagram à Página usada nos anúncios.</li>
-            <li>Nos ativos conectados desse Instagram, adicione esta conta de anúncios.</li>
-            <li>Aqui na plataforma, clique em Desconectar Meta e conecte de novo, marcando esse Instagram na tela de permissões.</li>
-          </ol>
-        </div>
+      <div class="meta-ig-sem-conta mx-aviso mx-aviso--alerta">
+        <strong>Nenhum Instagram ligado à conta "${nomeConta}"</strong>
+        Nenhum Instagram está liberado para essa conta de anúncios nem vinculado às Páginas dela. Para anunciar no Instagram:
+        <ol>
+          <li>No portfólio da empresa na Meta (Configurações do negócio → Contas → Contas do Instagram), adicione o Instagram.</li>
+          <li>Vincule esse Instagram à Página usada nos anúncios.</li>
+          <li>Nos ativos conectados desse Instagram, adicione esta conta de anúncios.</li>
+          <li>Aqui na plataforma, clique em Desconectar Meta e conecte de novo, marcando esse Instagram na tela de permissões.</li>
+        </ol>
       </div>
     `;
   }
@@ -48801,6 +48756,309 @@ async function escolherInstagramContaMeta(select) {
   }
 }
 
+// =============================================
+//   Modal "Meta Ads" — peças de apresentação usadas por carregarStatusMeta().
+//   Só organizam o que /meta/status-completo devolve (nenhuma regra nova).
+//   Estilos em meta-detalhes-ui.css. Convenção visual do modal:
+//   - botão (.mx-btn): ação aqui na plataforma, sempre com forma preenchida;
+//   - link (.mx-link): abre a Meta em nova guia, texto azul sublinhado com ↗;
+//   - etiqueta (.mx-tag): só informa o estado, sem borda e sem cursor de clique.
+// =============================================
+
+const ICONE_CHECK_META = { ok: "✓", alerta: "!", erro: "✕", neutro: "–" };
+
+function tagMetaDetalhes(estado, texto) {
+  return `<span class="mx-tag mx-tag--${estado}">${escaparHtmlMeta(texto)}</span>`;
+}
+
+function linkMetaDetalhes(texto, href, extraAttrs = "") {
+  return `<a class="mx-link" href="${escaparHtml(href)}" target="_blank" rel="noopener noreferrer" title="Abre na Meta, em uma nova guia" ${extraAttrs}>${escaparHtml(texto)}<span class="mx-link-seta" aria-hidden="true">↗</span></a>`;
+}
+
+function termosLeadAdsPendentesMeta(data) {
+  const pagina = data?.paginas?.[0];
+  return Boolean(data?.usuario_meta?.id) &&
+    Boolean(pagina?.id) &&
+    !(data.tos_aceitas || []).includes(pagina.id);
+}
+
+function textoStatusContaMeta(conta) {
+  if (conta.ativa) return "Ativa";
+  const motivo = conta.motivo_desativacao;
+  if (!motivo) return "Inativa";
+  return Number.isFinite(Number(motivo)) ? `Inativa (código ${motivo})` : String(motivo);
+}
+
+// Itens da faixa de estado do topo: o que está pronto e o que falta.
+function itensChecklistMeta(data) {
+  const conta = data.conta_anuncios;
+  const itens = [];
+
+  if (!conta) {
+    itens.push({ estado: "alerta", rotulo: "Conta de anúncios", texto: "Escolha a conta em uso" });
+  } else {
+    itens.push({
+      estado: conta.ativa ? "ok" : conta.pendencia_pagamento ? "alerta" : "erro",
+      rotulo: "Conta de anúncios",
+      texto: textoStatusContaMeta(conta)
+    });
+
+    if (conta.erro_pagamento) {
+      itens.push({ estado: "erro", rotulo: "Pagamento", texto: conta.pendencia_pagamento ? "Pendência na Meta" : "Saldo pré-pago zerado" });
+    } else if (conta.pagamento_habilitado || conta.possui_pagamento) {
+      itens.push({ estado: "ok", rotulo: "Pagamento", texto: "Habilitado" });
+    } else {
+      itens.push({ estado: "erro", rotulo: "Pagamento", texto: "Não identificado" });
+    }
+  }
+
+  const pagina = data.paginas?.[0];
+  if (!pagina) {
+    itens.push({ estado: "erro", rotulo: "Página do Facebook", texto: "Nenhuma vinculada" });
+  } else if (termosLeadAdsPendentesMeta(data)) {
+    itens.push({ estado: "alerta", rotulo: "Página do Facebook", texto: "Aceitar Termos de Lead Ads" });
+  } else {
+    itens.push({ estado: "ok", rotulo: "Página do Facebook", texto: String(pagina.name || "Vinculada") });
+  }
+
+  if (data.instagram?.username) {
+    itens.push(data.instagram_utilizavel_na_conta === false
+      ? { estado: "alerta", rotulo: "Instagram", texto: "Não liberado para anunciar" }
+      : { estado: "ok", rotulo: "Instagram", texto: "@" + data.instagram.username });
+  } else if (data.instagram_selecao_pendente) {
+    itens.push({ estado: "alerta", rotulo: "Instagram", texto: "Escolha qual usar" });
+  } else {
+    itens.push({ estado: "neutro", rotulo: "Instagram", texto: "Nenhum ligado" });
+  }
+
+  return itens;
+}
+
+function htmlEstadoGeralMeta(data) {
+  const itens = itensChecklistMeta(data);
+  // pronto_para_anunciar (backend) = conta ativa + pagamento cadastrado. Se algum item
+  // está vermelho (ex.: saldo pré-pago zerado, sem Página), a faixa não fica verde.
+  const pronto = Boolean(data.pronto_para_anunciar);
+  const erros = itens.filter(i => i.estado === "erro").length;
+  const alertas = itens.filter(i => i.estado === "alerta").length;
+  const verde = pronto && !erros;
+  const titulo = verde ? "Pronto para anunciar" : pronto ? "Quase pronto" : "Ajustes necessários";
+  const subtitulo = verde
+    ? alertas
+      ? "Conta e pagamento em ordem. Confira os itens marcados antes de criar campanhas."
+      : "Conta de anúncios ativa, pagamento habilitado e Página vinculada."
+    : pronto
+    ? "Conta ativa e pagamento cadastrado, mas os itens marcados em vermelho podem impedir a veiculação."
+    : !data.conta_anuncios
+    ? "Escolha a conta de anúncios em uso para a plataforma validar o restante."
+    : "Resolva os itens marcados para a Meta liberar a veiculação.";
+
+  return `
+    <div class="mx-hero ${verde ? "" : "mx-hero--alerta"}">
+      <div class="mx-hero-topo">
+        <div class="mx-hero-icone" aria-hidden="true">${verde ? "🚀" : "⚠️"}</div>
+        <div class="mx-hero-texto">
+          <span class="mx-hero-titulo">${titulo}</span>
+          <span class="mx-hero-sub">${subtitulo}</span>
+        </div>
+        <button type="button" class="mx-btn" onclick="carregarStatusMeta()"
+          title="Clique após criar sua Página ou Conta de Anúncios">Atualizar status</button>
+      </div>
+      <div class="mx-checklist">
+        ${itens.map(i => `
+          <div class="mx-check mx-check--${i.estado}">
+            <span class="mx-check-icone" aria-hidden="true">${ICONE_CHECK_META[i.estado] || "•"}</span>
+            <span class="mx-check-corpo">
+              <span class="mx-check-rotulo">${escaparHtmlMeta(i.rotulo)}</span>
+              <span class="mx-check-texto">${escaparHtmlMeta(i.texto)}</span>
+            </span>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function htmlContaAnunciosMeta(data, seletorContaAnuncios) {
+  const conta = data.conta_anuncios;
+  const contas = data.contas_anuncios || [];
+  const outras = conta ? contas.filter(c => c.id !== conta.id).length : 0;
+  const idLimpo = String(conta?.id || "").replace(/^act_/, "");
+  const nome = String(conta?.nome || idLimpo || "—");
+  const gerenciarUrl = idLimpo
+    ? `https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=${encodeURIComponent(idLimpo)}`
+    : "https://www.facebook.com/adsmanager/manage/accounts";
+
+  const resumo = conta ? `
+    <div class="mx-conta-atual">
+      <div class="mx-conta-atual-topo">
+        <div style="min-width:0;">
+          <span class="mx-rotulo">Conta em uso</span>
+          <span class="mx-conta-nome">${escaparHtmlMeta(nome)}</span>
+        </div>
+        ${tagMetaDetalhes(conta.ativa ? "ok" : conta.pendencia_pagamento ? "alerta" : "erro", textoStatusContaMeta(conta))}
+      </div>
+      <div class="mx-dados">
+        ${idLimpo && idLimpo !== nome ? `<div><span class="mx-rotulo">ID</span><span class="mx-valor">${escaparHtmlMeta(idLimpo)}</span></div>` : ""}
+        <div><span class="mx-rotulo">Moeda</span><span class="mx-valor">${escaparHtmlMeta(conta.moeda || "—")}</span></div>
+        ${conta.business_nome ? `<div><span class="mx-rotulo">Business Manager</span><span class="mx-valor">${escaparHtmlMeta(conta.business_nome)}</span></div>` : ""}
+      </div>
+      <div class="mx-acoes">
+        ${linkMetaDetalhes("Abrir no Gerenciador de Anúncios", gerenciarUrl)}
+      </div>
+    </div>` : "";
+
+  return `
+    <section class="mx-secao">
+      <div class="mx-secao-topo">
+        <span class="mx-secao-titulo">Conta de anúncios</span>
+        ${conta ? "" : tagMetaDetalhes("alerta", "Escolha uma conta")}
+      </div>
+      ${resumo}
+      ${outras ? `<span class="mx-subtitulo">Trocar de conta · ${outras} ${outras === 1 ? "disponível" : "disponíveis"}</span>` : ""}
+      ${seletorContaAnuncios}
+      <div class="mx-acoes mx-acoes--rodape">
+        <button type="button" class="mx-btn mx-btn--mini" onclick="abrirPassoMetaConta()">Tutorial: criar conta</button>
+        ${linkMetaDetalhes("Criar ou gerenciar contas", "https://business.facebook.com/settings/ad-accounts")}
+      </div>
+    </section>`;
+}
+
+function htmlLimiteGastosMeta(conta) {
+  const limite = Number(conta.limite_gastos);
+  const temLimite = Boolean(conta.limite_gastos) && Number.isFinite(limite) && limite > 0;
+  const botao = `<button type="button" class="mx-btn mx-btn--mini" onclick="editarLimiteGastosMeta(${temLimite ? limite : 0})">${temLimite ? "Editar limite" : "Definir limite"}</button>`;
+
+  if (!temLimite) {
+    return `
+      <div class="mx-kpi">
+        <span class="mx-rotulo">Limite de gastos da conta</span>
+        <span class="mx-kpi-valor mx-kpi-valor--texto">Sem limite</span>
+        <span class="mx-kpi-nota">Nenhum limite definido na Meta — a conta pode gastar sem teto.</span>
+        <div class="mx-acoes">${botao}</div>
+      </div>`;
+  }
+
+  const gasto = Number(conta.gasto_periodo_atual || 0);
+  const pct = Math.max(0, Math.min(100, (gasto / limite) * 100));
+  const estado = pct >= 100 ? "erro" : pct >= 80 ? "alerta" : "ok";
+
+  return `
+    <div class="mx-kpi">
+      <span class="mx-rotulo">Limite de gastos da conta</span>
+      <span class="mx-kpi-valor">${formatarMoeda(gasto)} <span class="mx-kpi-de">de ${formatarMoeda(limite)}</span></span>
+      <div class="mx-barra mx-barra--${estado}" role="progressbar" aria-label="Gasto acumulado em relação ao limite" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><span style="width:${pct.toFixed(1)}%"></span></div>
+      <span class="mx-kpi-nota">${pct >= 100 ? "Limite atingido" : `${Math.floor(pct)}% usado · restam ${formatarMoeda(Math.max(0, limite - gasto))}`}</span>
+      <div class="mx-acoes">${botao}</div>
+    </div>`;
+}
+
+function htmlPagamentoMeta(data, billingUrl) {
+  const conta = data.conta_anuncios;
+  const botaoGerenciar = `<button type="button" class="mx-btn mx-btn--primario" onclick="abrirGerenciarPagamentoMeta('${billingUrl}')" title="Abre o faturamento da Meta em uma janela; o status é atualizado quando ela fecha">Adicionar saldo / gerenciar pagamento</button>`;
+
+  if (!conta) {
+    return `
+      <section class="mx-secao">
+        <div class="mx-secao-topo">
+          <span class="mx-secao-titulo">Pagamento e saldo</span>
+        </div>
+        <span class="mx-texto-suave">${data.selecao_conta_anuncios_pendente
+          ? "Escolha a conta de anúncios em uso para ver saldo, forma de cobrança e limite de gastos."
+          : "Não foi possível consultar o faturamento desta conta no momento."}</span>
+        <div class="mx-acoes">${botaoGerenciar}</div>
+      </section>`;
+  }
+
+  const habilitado = Boolean(conta.pagamento_habilitado || conta.possui_pagamento);
+  const pendencia = Boolean(conta.pendencia_pagamento);
+  const debito = metaContaTemDebito(conta);
+  // Backend nunca envia "automatico" — o valor real é "metodo_detectado"
+  // (ver tipoPagamento em index.ts). Com "automatico" esse card nunca
+  // acendia "Em vigor", nem com cartão confirmado pela Meta.
+  const automaticoAtivo = conta.tipo_pagamento === "metodo_detectado";
+  const manualAtivo = conta.tipo_pagamento === "manual_pre_pago";
+
+  const tagPagamento = conta.erro_pagamento
+    ? tagMetaDetalhes("erro", pendencia ? "Pendência de pagamento" : "Sem saldo")
+    : habilitado
+    ? tagMetaDetalhes("ok", "Pagamento habilitado")
+    : tagMetaDetalhes("erro", "Pagamento não identificado");
+
+  const corSaldo = debito ? "erro" : conta.saldo_zerado ? "alerta" : "ok";
+  const cartaoEstimado = conta.gasto_cartao_estimado !== null && conta.gasto_cartao_estimado !== undefined;
+  const temLimite = Boolean(conta.limite_gastos) && Number(conta.limite_gastos) > 0;
+
+  const modo = (tipo, titulo, descricao, classe, tag) => `
+    <div class="mx-modo ${classe}">
+      <div class="mx-modo-topo">
+        <span class="mx-modo-titulo">${titulo}</span>
+        ${tag}
+      </div>
+      <span class="mx-modo-desc">${descricao}</span>
+      <button type="button" class="mx-btn mx-btn--mini mx-btn--texto" onclick="abrirModalPagamento('${tipo}')">Como funciona?</button>
+    </div>`;
+
+  return `
+    <section class="mx-secao">
+      <div class="mx-secao-topo">
+        <span class="mx-secao-titulo">Pagamento e saldo</span>
+        ${tagPagamento}
+      </div>
+
+      ${conta.erro_pagamento ? `
+        <div class="mx-aviso mx-aviso--erro" style="margin:0 0 14px;">
+          <strong>${pendencia ? "Pendência financeira na Meta" : conta.saldo_zerado ? "Saldo pré-pago zerado" : "Atenção ao pagamento"}</strong>
+          ${escaparHtml(conta.erro_pagamento)}
+        </div>` : ""}
+
+      <div class="mx-kpis">
+        <div class="mx-kpi">
+          <span class="mx-rotulo">${rotuloSaldoMeta(conta)}</span>
+          <span class="mx-kpi-valor mx-kpi-valor--${corSaldo}">${formatarSaldoMeta(conta)}</span>
+          <span class="mx-kpi-nota">Valor informado pela Meta. Um PIX ou boleto em processamento pode demorar a aparecer.</span>
+          ${conta.saldo_observacao ? `<span class="mx-kpi-nota mx-kpi-nota--alerta">${escaparHtml(conta.saldo_observacao)}</span>` : ""}
+        </div>
+        ${htmlLimiteGastosMeta(conta)}
+        ${cartaoEstimado ? `
+          <div class="mx-kpi">
+            <span class="mx-rotulo">Gasto estimado no cartão</span>
+            <span class="mx-kpi-valor mx-kpi-valor--alerta">${formatarMoeda(conta.gasto_cartao_estimado)}</span>
+            <span class="mx-kpi-nota">${escaparHtml(conta.gasto_cartao_estimado_observacao || "")}</span>
+          </div>` : ""}
+      </div>
+
+      <span class="mx-subtitulo">Forma de cobrança</span>
+      <div class="mx-modos">
+        ${modo("automatico", "Cobrança automática", "Cartão ou cobrança vinculada na conta Meta.",
+          automaticoAtivo && !pendencia ? "mx-modo--ativo" : pendencia ? "mx-modo--pendencia" : "",
+          pendencia ? tagMetaDetalhes("alerta", "Pendência detectada") : automaticoAtivo ? tagMetaDetalhes("ok", "Em vigor") : tagMetaDetalhes("neutro", "Não detectada"))}
+        ${modo("manual", "Manual / pré-pago", "PIX, boleto ou saldo disponível na Meta.",
+          conta.saldo_zerado ? "mx-modo--sem-saldo" : manualAtivo ? "mx-modo--ativo" : "",
+          conta.saldo_zerado ? tagMetaDetalhes("erro", "Sem saldo") : manualAtivo ? tagMetaDetalhes("ok", "Em vigor") : tagMetaDetalhes("neutro", "Não detectado"))}
+      </div>
+
+      <ul class="mx-notas">
+        <li>A Meta usa primeiro qualquer saldo/Fundos disponível na conta e só cobra a forma de pagamento automática (cartão) quando esse saldo acaba. O valor exato dos Fundos não dá para confirmar por aqui: ${linkMetaDetalhes("ver no Gerenciador de Anúncios", billingUrl)}</li>
+        ${temLimite ? `<li>O gasto do limite é acumulado desde a última redefinição na Meta e não zera sozinho todo mês. Para recomeçar a contagem, use “Redefinir” no Gerenciador de Anúncios.</li>` : ""}
+      </ul>
+
+      <div class="mx-secao-rodape">
+        <span class="mx-fonte">Dados de pagamento atualizados diretamente pela Meta.</span>
+        ${botaoGerenciar}
+      </div>
+    </section>`;
+}
+
+function htmlAtalhosMeta(data) {
+  return `
+    <div class="mx-atalhos">
+      <span class="mx-atalhos-titulo">Atalhos na Meta</span>
+      ${linkMetaDetalhes("Configurações do Business Manager", "https://business.facebook.com/settings")}
+      ${data.paginas?.length ? linkMetaDetalhes("Criar outra Página do Facebook", "https://www.facebook.com/pages/create") : ""}
+      ${linkMetaDetalhes("Central de Ajuda da Meta", "https://www.facebook.com/business/help")}
+      <span class="mx-legenda">Links com <span aria-hidden="true">↗</span> abrem a Meta em uma nova guia.</span>
+    </div>`;
+}
+
 function precisaConectarInstagramSeparado(statusMeta) {
   return statusMeta?.instagram_conexao_separada !== true;
 }
@@ -48812,8 +49070,8 @@ function renderizarPerfilInstagramSeparado(statusMeta) {
     /^https:\/\/[^\s]+$/i.test(perfil.profile_picture_url)
       ? perfil.profile_picture_url : "";
   return `
-    <div style="margin-top:10px;padding:10px;border:1px solid rgba(192,132,252,.35);border-radius:8px;">
-      <strong style="display:block;font-size:12px;color:#e9d5ff;">Perfil conectado via Instagram Login</strong>
+    <div class="mx-aviso mx-perfil-ig">
+      <strong>Perfil conectado via Instagram Login</strong>
       <small style="display:block;margin-top:3px;">Dados da conta profissional autorizada na conexão separada.</small>
       ${perfil ? `
         <div style="display:flex;gap:10px;align-items:center;margin-top:8px;min-width:0;">
@@ -48870,326 +49128,131 @@ async function carregarStatusMeta() {
     
         const conta = data.conta_anuncios;
         contaPagamentoAtual = conta;
-        const facebookConectado =
-          Boolean(data.usuario_meta?.id) &&
-          Boolean(data.paginas?.length);
         linkInstagramBusinessSettings =
           data.conta_anuncios?.business_id
             ? `https://business.facebook.com/settings/instagram-accounts?business_id=${encodeURIComponent(data.conta_anuncios.business_id)}`
             : "https://business.facebook.com/settings/instagram-accounts";
-        const pagamentoHabilitado =
-          Boolean(
-            conta?.pagamento_habilitado ||
-            conta?.possui_pagamento
-          );
-        const tipoPagamento =
-          conta?.tipo_pagamento === "manual_pre_pago"
-            ? "Manual / pré-pago"
-            : conta?.tipo_pagamento === "metodo_detectado"
-            ? "Pagamento identificado pela Meta"
-            : "Não identificado";
-        const detalhePagamento =
-          conta?.tipo_pagamento === "manual_pre_pago"
-            ? conta?.saldo !== null &&
-              conta?.saldo !== undefined
-              ? `${rotuloSaldoMeta(conta)} na Meta: ${formatarSaldoMeta(conta)}`
-              : "Conta manual/pre-paga. A Meta nao confirmou o saldo pela API."
-            : conta?.tipo_pagamento === "metodo_detectado"
-            ? "A Meta retornou uma fonte de pagamento, mas a API não confirmou o modo de cobrança."
-            : "Revise o pagamento no Gerenciador de Anúncios";
-    
+
         const seletorContaAnuncios =
           montarSeletorContaAnunciosMeta(data);
 
-        const tipoPagamentoAtivo = conta?.tipo_pagamento;
-        // Backend nunca envia "automatico" — o valor real e "metodo_detectado"
-        // (ver tipoPagamento em index.ts). Com "automatico" esse card nunca
-        // acendia "Em vigor", nem com cartao confirmado pela Meta.
-        const pagamentoAutomaticoAtivo = tipoPagamentoAtivo === "metodo_detectado";
-        const pagamentoManualAtivo = tipoPagamentoAtivo === "manual_pre_pago";
         const rawContaId = conta?.id || "";
         const accountIdPagamento = rawContaId.replace("act_", "");
         const billingUrl = accountIdPagamento
           ? `https://business.facebook.com/billing_hub/payment_settings/?placement=ads_manager&asset_id=${accountIdPagamento}&payment_account_id_from_jsmodule=${accountIdPagamento}`
           : "https://business.facebook.com/billing_hub/payment_settings/";
 
-        const tosAviso = (facebookConectado && data.paginas?.[0]?.id && !(data.tos_aceitas || []).includes(data.paginas[0].id))
-          ? `<div style="grid-column:1/-1;margin-top:6px;padding:8px 10px;background:#422006;border:1px solid #d97706;border-radius:6px;">
-              <span style="color:#fbbf24;font-size:12px;font-weight:600;">⚠️ Termos de Lead Ads</span><br>
-              <span style="color:#fde68a;font-size:12px;">Páginas novas precisam aceitar os Termos de Serviço de Geração de Cadastros do Facebook antes de criar anúncios de lead.</span><br>
-              <a href="https://www.facebook.com/ads/leadgen/tos?page_id=${data.paginas[0].id}" target="_blank"
-                style="display:inline-block;margin-top:6px;padding:5px 12px;background:#d97706;color:#fff;border-radius:5px;font-size:12px;font-weight:600;text-decoration:none;">
-                Aceitar Termos agora →
-              </a>
-              <button type="button" onclick="confirmarTosAceito('${data.paginas[0].id}', this)"
-                style="display:inline-block;margin-top:6px;margin-left:6px;padding:5px 12px;background:transparent;border:1px solid #d97706;color:#fde68a;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;">
-                Já aceitei
-              </button>
-            </div>`
-          : (!facebookConectado && data.usuario_meta?.id)
-          ? `<div style="grid-column:1/-1;margin-top:4px;font-size:11px;color:#f59e0b;">
-              ⚠️ Nenhuma Página do Facebook vinculada.
-              <a href="https://www.facebook.com/pages/create" target="_blank" style="color:#f59e0b;">Criar uma Página →</a>
-            </div>`
-          : "";
+        const paginaPrincipal = data.paginas?.[0];
+        const termosPendentes = termosLeadAdsPendentesMeta(data);
+        const fotoMeta = data.usuario_meta?.picture?.data?.url || "";
+        const nomeMeta = data.usuario_meta?.name || "Usuário Meta";
 
         metaInfo.innerHTML = `
+          <div class="mx-painel">
 
-          <div style="margin-top:15px;">
-
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:15px;">
-              <img
-                src="${escaparHtml(data.usuario_meta?.picture?.data?.url || '')}"
-                style="width:50px;height:50px;border-radius:50%;border:2px solid #22c55e;"
-              >
-              <div>
-                <div style="font-weight:bold;">
-                  ${escaparHtml(data.usuario_meta?.name || "Usuário Meta")}
-                </div>
-                <div style="color:#22c55e;">🟢 Meta conectada</div>
+            <div class="mx-topo">
+              ${fotoMeta
+                ? `<img class="mx-avatar" src="${escaparHtml(fotoMeta)}" alt="" referrerpolicy="no-referrer">`
+                : `<div class="mx-avatar" aria-hidden="true">${escaparHtml(nomeMeta.trim().charAt(0).toUpperCase() || "M")}</div>`}
+              <div style="min-width:0;">
+                <span class="mx-nome">${escaparHtml(nomeMeta)}</span>
+                <span class="mx-conectado">Meta conectada</span>
               </div>
             </div>
 
-            <!-- 📊 STATUS META -->
-            <div class="meta-conta-selector" style="margin-top:0;">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                <b style="font-size:13px;">📊 Status Meta</b>
-                <button type="button" onclick="(function(btn){var b=btn.closest('.meta-conta-selector').querySelector('.meta-sec-body');b.style.display=b.style.display==='none'?'':'none';btn.textContent=b.style.display==='none'?'▶ Expandir':'▼ Recolher';})(this)" style="background:transparent;border:1px solid rgba(255,255,255,0.15);color:#94a3b8;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer;">▼ Recolher</button>
-              </div>
-              <div class="meta-sec-body">
+            ${htmlEstadoGeralMeta(data)}
 
-              <div class="meta-status-grid" style="margin-bottom:10px;">
-                <div class="meta-status-tile">
-                  <span>${data.conectado ? "🟢" : "🔴"} Meta</span>
-                  <small>${data.conectado ? "Conectada" : "Não conectada"}</small>
+            <div class="mx-grade">
+              ${htmlContaAnunciosMeta(data, seletorContaAnuncios)}
+
+              <section class="mx-secao">
+                <div class="mx-secao-topo">
+                  <span class="mx-secao-titulo">Página e Instagram</span>
                 </div>
-              </div>
 
-              <div class="meta-fbig-columns">
-
-                <div class="meta-col meta-col-fb">
-                  <div class="meta-col-head">📘 Facebook</div>
-                  <div class="meta-col-body">
-
-                    <div class="meta-status-tile">
-                      <span>${data.conta_anuncios?.ativa ? "🟢" : data.conta_anuncios?.pendencia_pagamento ? "🟡" : "🔴"} Conta de Anúncios</span>
-                      <small>${escaparHtml(data.conta_anuncios?.nome || (data.conta_anuncios?.ativa ? "Conta ativa" : "Sem conta vinculada"))}</small>
-                      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-                        <a href="https://business.facebook.com/settings/ad-accounts" target="_blank"
-                          style="display:inline-flex;align-items:center;padding:3px 8px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);color:#4ade80;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;"
-                        >+ Criar conta →</a>
-                        ${botaoAcaoRapida("📘", "Tutorial: criar conta", "abrirPassoMetaConta()", "indigo")}
-                      </div>
-                      <div style="margin-top:8px;">${seletorContaAnuncios}</div>
+                <div class="mx-item">
+                  <div class="mx-item-topo">
+                    <span class="mx-item-icone" aria-hidden="true">${ICONES_META_PUBLISHER.facebook}</span>
+                    <div class="mx-item-info">
+                      <span class="mx-rotulo">Página do Facebook</span>
+                      <span class="mx-valor">${escaparHtml(paginaPrincipal?.name || "Nenhuma Página vinculada")}</span>
                     </div>
-
-                    <div class="meta-status-tile">
-                      <span>${data.paginas?.length > 0 ? "🟢" : "🔴"} Página do Facebook</span>
-                      <small>${escaparHtml(data.paginas?.[0]?.name || "Sem página vinculada")}</small>
-                      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-                        ${data.paginas?.[0]?.id ? `
-                          <a href="https://www.facebook.com/${escaparHtml(String(data.paginas[0].id))}" target="_blank"
-                            style="display:inline-flex;align-items:center;padding:3px 8px;background:rgba(24,119,242,0.15);border:1px solid rgba(24,119,242,0.35);color:#60a5fa;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;"
-                          >Ver página →</a>
-                        ` : `
-                          <a href="https://www.facebook.com/pages/create" target="_blank"
-                            style="display:inline-flex;align-items:center;padding:3px 8px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);color:#fbbf24;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;"
-                          >+ Criar página →</a>
-                        `}
-                        <button type="button" onclick="abrirPassoMetaAnuncios()"
-                          style="display:inline-flex;align-items:center;padding:3px 8px;background:rgba(100,116,139,0.12);border:1px solid rgba(100,116,139,0.3);color:#94a3b8;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;"
-                        >📘 Tutorial</button>
+                    ${!paginaPrincipal
+                      ? tagMetaDetalhes("erro", "Pendente")
+                      : termosPendentes
+                      ? tagMetaDetalhes("alerta", "Termos pendentes")
+                      : tagMetaDetalhes("ok", "Vinculada")}
+                  </div>
+                  ${termosPendentes ? `
+                    <div class="mx-aviso mx-aviso--alerta">
+                      <strong>Termos de Lead Ads pendentes</strong>
+                      Páginas novas precisam aceitar os Termos de Serviço de Geração de Cadastros do Facebook antes de criar anúncios de lead.
+                      <div class="mx-acoes">
+                        ${linkMetaDetalhes("Aceitar Termos agora", `https://www.facebook.com/ads/leadgen/tos?page_id=${encodeURIComponent(String(paginaPrincipal.id))}`)}
+                        <button type="button" class="mx-btn mx-btn--mini" onclick="confirmarTosAceito(${argJsInline(paginaPrincipal.id)}, this)">Já aceitei</button>
                       </div>
                     </div>
-
+                  ` : ""}
+                  <div class="mx-acoes">
+                    <button type="button" class="mx-btn mx-btn--mini" onclick="abrirPassoMetaAnuncios()">Tutorial</button>
+                    ${paginaPrincipal?.id
+                      ? linkMetaDetalhes("Ver página", `https://www.facebook.com/${encodeURIComponent(String(paginaPrincipal.id))}`)
+                      : linkMetaDetalhes("Criar página", "https://www.facebook.com/pages/create")}
                   </div>
                 </div>
 
-                <div class="meta-col meta-col-ig">
-                  <div class="meta-col-head">📷 Instagram</div>
-                  <div class="meta-col-body">
-
-                    <div class="meta-status-tile">
-                      <span>${data.instagram?.username ? (data.instagram_utilizavel_na_conta === false ? "🟡" : "🟢") : (data.instagram_selecao_pendente ? "🟡" : "🔴")} ${Array.isArray(data.instagram_candidatos) ? "Instagram desta conta de anúncios" : "Instagram detectado pela Meta"}</span>
-                      <small>${textoInstagramContaMeta(data)}</small>
-                      ${renderizarSeletorInstagramConta(data)}
-                      ${data.instagram_conexao_separada === true ? `
-                        ${renderizarPerfilInstagramSeparado(data)}
-                        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                          <button type="button" onclick="desconectarSomenteInstagram(this)"
-                            style="padding:5px 9px;border:1px solid rgba(251,113,133,.45);border-radius:6px;background:rgba(190,24,93,.12);color:#fda4af;font-size:11px;font-weight:700;cursor:pointer;"
-                          >Desconectar somente Instagram</button>
-                          <small style="color:#94a3b8;font-size:10px;line-height:1.5;">Remove a conexao avulsa nesta plataforma; nao altera Pagina, conta de anuncios ou vinculos no Business Manager.</small>
-                        </div>
-                      ` : ""}
-                      ${precisaConectarInstagramSeparado(data) ? `
-                        <div style="margin-top:6px;font-size:10.5px;color:#94a3b8;line-height:1.5;">
-                          Conexão opcional via Instagram Login para identificar uma conta profissional. Não altera a Página nem a identidade utilizada nos anúncios.
-                        </div>
-                        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-                          <button type="button" onclick="conectarInstagram()"
-                            style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;"
-                          >📷 Conectar conta separada</button>
-                          <button type="button" onclick="abrirPassoInstagramVinculado()"
-                            style="display:inline-flex;align-items:center;padding:3px 8px;background:rgba(100,116,139,0.12);border:1px solid rgba(100,116,139,0.3);color:#94a3b8;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;"
-                          >📘 Já vinculado à Página?</button>
-                          <button type="button" onclick="abrirPassoInstagramSeparada()"
-                            style="display:inline-flex;align-items:center;padding:3px 8px;background:rgba(100,116,139,0.12);border:1px solid rgba(100,116,139,0.3);color:#94a3b8;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;"
-                          >📘 Passo a passo: conta separada</button>
-                          <button type="button" onclick="abrirPassoInstagramComercial()"
-                            style="display:inline-flex;align-items:center;padding:3px 8px;background:rgba(100,116,139,0.12);border:1px solid rgba(100,116,139,0.3);color:#94a3b8;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;"
-                          >📘 Transformar em conta Comercial</button>
-                        </div>
-                        <div class="meta-warn-chip">
-                          ℹ️ <span>O Instagram Login identifica a conta profissional autorizada. A disponibilidade dessa conta para anúncios é verificada separadamente pela Meta.</span>
-                        </div>
-                      ` : data.instagram_utilizavel_na_conta === false ? `
-                        <div style="margin-top:6px;padding:8px 9px;background:rgba(250,204,21,0.08);border:1px solid rgba(250,204,21,0.3);border-radius:8px;">
-                          <div style="font-size:11px;font-weight:700;color:#facc15;margin-bottom:3px;">⚠️ Encontrado, mas ainda não liberado para anunciar</div>
-                          <div style="font-size:10.5px;color:#fde68a;line-height:1.6;">
-                            Detectamos o Instagram <strong>@${escaparHtml(data.instagram.username)}</strong> vinculado à sua Página do Facebook, mas ele ainda <strong>não foi autorizado</strong> no Business Manager da Meta a anunciar através da conta de anúncios "<strong>${escaparHtml(conta?.nome || conta?.name || "")}</strong>". Enquanto isso não for feito, os anúncios podem não conseguir usar esse Instagram como anunciante — use os botões abaixo para resolver.
-                          </div>
-                        </div>
-                        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-                          <button type="button" onclick="tentarVincularInstagramBusiness(this)"
-                            style="display:inline-flex;align-items:center;padding:3px 8px;background:rgba(129,140,248,0.15);border:1px solid rgba(129,140,248,0.4);color:#a5b4fc;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;"
-                          >⚡ Tentar vincular automaticamente</button>
-                          <a href="${linkInstagramBusinessSettings}" target="_blank"
-                            style="display:inline-flex;align-items:center;padding:3px 8px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.35);color:#facc15;border-radius:5px;font-size:11px;font-weight:600;text-decoration:none;"
-                          >🔗 Liberar no Business Manager →</a>
-                          <button type="button" onclick="abrirPassoMetaInstagram()"
-                            style="display:inline-flex;align-items:center;padding:3px 8px;background:rgba(100,116,139,0.12);border:1px solid rgba(100,116,139,0.3);color:#94a3b8;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;"
-                          >📘 Passo a passo</button>
-                          <button type="button" onclick="revalidarInstagramMeta(this)"
-                            style="display:inline-flex;align-items:center;padding:3px 8px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);color:#4ade80;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;"
-                          >✅ Já vinculei, verificar</button>
-                        </div>
-                      ` : ""}
+                <div class="mx-item">
+                  <div class="mx-item-topo">
+                    <span class="mx-item-icone" aria-hidden="true">${ICONES_META_PUBLISHER.instagram}</span>
+                    <div class="mx-item-info">
+                      <span class="mx-rotulo">${Array.isArray(data.instagram_candidatos) ? "Instagram desta conta de anúncios" : "Instagram detectado pela Meta"}</span>
+                      <span class="mx-valor">${textoInstagramContaMeta(data)}</span>
                     </div>
-
+                    ${data.instagram?.username
+                      ? (data.instagram_utilizavel_na_conta === false ? tagMetaDetalhes("alerta", "Não liberado") : tagMetaDetalhes("ok", "Conectado"))
+                      : (data.instagram_selecao_pendente ? tagMetaDetalhes("alerta", "Escolha") : tagMetaDetalhes("neutro", "Não ligado"))}
                   </div>
+                  ${renderizarSeletorInstagramConta(data)}
+                  ${data.instagram_conexao_separada === true ? `
+                    ${renderizarPerfilInstagramSeparado(data)}
+                    <div class="mx-acoes">
+                      <button type="button" class="mx-btn mx-btn--mini mx-btn--perigo" onclick="desconectarSomenteInstagram(this)">Desconectar somente Instagram</button>
+                    </div>
+                    <span class="mx-texto-suave" style="margin-top:6px;">Remove a conexão avulsa nesta plataforma; não altera Página, conta de anúncios ou vínculos no Business Manager.</span>
+                  ` : ""}
+                  ${data.instagram_utilizavel_na_conta === false && data.instagram?.username ? `
+                    <div class="mx-aviso mx-aviso--alerta">
+                      <strong>Encontrado, mas ainda não liberado para anunciar</strong>
+                      Detectamos o Instagram <b>@${escaparHtml(data.instagram.username)}</b> vinculado à sua Página do Facebook, mas ele ainda <b>não foi autorizado</b> no Business Manager da Meta a anunciar através da conta de anúncios "<b>${escaparHtml(conta?.nome || conta?.name || "")}</b>". Enquanto isso não for feito, os anúncios podem não conseguir usar esse Instagram como anunciante — use as opções abaixo para resolver.
+                      <div class="mx-acoes">
+                        <button type="button" class="mx-btn mx-btn--mini" onclick="tentarVincularInstagramBusiness(this)">Tentar vincular automaticamente</button>
+                        <button type="button" class="mx-btn mx-btn--mini" onclick="revalidarInstagramMeta(this)">Já vinculei, verificar</button>
+                        <button type="button" class="mx-btn mx-btn--mini" onclick="abrirPassoMetaInstagram()">Passo a passo</button>
+                        ${linkMetaDetalhes("Liberar no Business Manager", linkInstagramBusinessSettings)}
+                      </div>
+                    </div>
+                  ` : ""}
+                  ${precisaConectarInstagramSeparado(data) ? `
+                    <details class="mx-detalhes" ${data.instagram?.username ? "" : "open"}>
+                      <summary>Conectar uma conta pelo Instagram Login <span class="mx-opcional">opcional</span></summary>
+                      <div class="mx-detalhes-corpo">
+                        <span class="mx-texto-suave">Conexão opcional via Instagram Login para identificar uma conta profissional. Não altera a Página nem a identidade utilizada nos anúncios. A disponibilidade dessa conta para anúncios é verificada separadamente pela Meta.</span>
+                        <div class="mx-acoes">
+                          <button type="button" class="mx-btn mx-btn--mini mx-btn--primario" onclick="conectarInstagram()">Conectar conta separada</button>
+                          <button type="button" class="mx-btn mx-btn--mini" onclick="abrirPassoInstagramVinculado()">Já vinculado à Página?</button>
+                          <button type="button" class="mx-btn mx-btn--mini" onclick="abrirPassoInstagramSeparada()">Passo a passo: conta separada</button>
+                          <button type="button" class="mx-btn mx-btn--mini" onclick="abrirPassoInstagramComercial()">Transformar em conta Comercial</button>
+                        </div>
+                      </div>
+                    </details>
+                  ` : ""}
                 </div>
-
-              </div>
-
-              ${tosAviso}
-
-              <div style="margin-bottom:10px;">
-                <button type="button" onclick="carregarStatusMeta()"
-                  style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.3);color:#a5b4fc;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;"
-                  onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'"
-                >🔄 Atualizar status — clique após criar sua Página ou Conta de Anúncios</button>
-              </div>
-
-              </div>
+              </section>
             </div>
 
-            <!-- 💳 STATUS DE PAGAMENTO META -->
-            <div class="meta-conta-selector" style="margin-top:10px;">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-                <b style="font-size:13px;">💳 Status de Pagamento Meta</b>
-                <button type="button" onclick="(function(btn){var b=btn.closest('.meta-conta-selector').querySelector('.meta-sec-body');b.style.display=b.style.display==='none'?'':'none';btn.textContent=b.style.display==='none'?'▶ Expandir':'▼ Recolher';})(this)" style="background:transparent;border:1px solid rgba(255,255,255,0.15);color:#94a3b8;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer;">▼ Recolher</button>
-              </div>
-              <div class="meta-sec-body">
+            ${htmlPagamentoMeta(data, billingUrl)}
 
-              ${renderPagamentoMeta(data.conta_anuncios)}
-
-              <div class="pagamento-modos">
-                <div
-                  class="pagamento-modo ${pagamentoAutomaticoAtivo && !data.conta_anuncios?.pendencia_pagamento ? "ativo" : data.conta_anuncios?.pendencia_pagamento ? "pendencia" : ""}"
-                  title="Entenda a cobrança automática"
-                  onclick="abrirModalPagamento('automatico')"
-                >
-                  <strong>Cobrança automática</strong>
-                  <small>Cartão ou cobrança vinculada na conta Meta.</small>
-                  <span class="pagamento-badge">${
-                    data.conta_anuncios?.pendencia_pagamento ? "Pendência detectada"
-                    : pagamentoAutomaticoAtivo ? "Em vigor"
-                    : "Não detectada"
-                  }</span>
-                </div>
-                <div
-                  class="pagamento-modo ${pagamentoManualAtivo ? "ativo" : ""} ${data.conta_anuncios?.saldo_zerado ? "sem-saldo" : ""}"
-                  title="Entenda PIX, boleto e saldo"
-                  onclick="abrirModalPagamento('manual')"
-                >
-                  <strong>Manual / pré-pago</strong>
-                  <small>PIX, boleto ou saldo disponível na Meta.</small>
-                  <span class="${classeSaldoMeta(data.conta_anuncios)}">${rotuloSaldoMeta(data.conta_anuncios)}: ${formatarSaldoMeta(data.conta_anuncios)}</span>
-                  ${data.conta_anuncios?.saldo_observacao
-                    ? `<small class="pagamento-saldo-info">${escaparHtml(data.conta_anuncios.saldo_observacao)}</small>`
-                    : ""}
-                  <span class="pagamento-badge">${
-                    data.conta_anuncios?.saldo_zerado ? "Sem saldo"
-                    : pagamentoManualAtivo ? "Em vigor"
-                    : "Não detectado"
-                  }</span>
-                </div>
-              </div>
-
-              <div style="margin:8px 0;">
-                ${data.conta_anuncios?.erro_pagamento
-                  ? `<p style="margin:0 0 6px;color:#fca5a5;">🔴 ${escaparHtml(data.conta_anuncios.erro_pagamento)}</p>`
-                  : data.conta_anuncios?.pagamento_habilitado || data.conta_anuncios?.possui_pagamento
-                  ? `<p style="margin:0;color:#4ade80;">🟢 Pagamento habilitado</p>`
-                  : `<p style="margin:0;color:#fca5a5;">🔴 Pagamento não identificado</p>`
-                }
-              </div>
-
-              <div style="margin:8px 0;padding:10px 12px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:12.5px;line-height:1.6;">
-                <strong>💡 Você pagará usando:</strong> a Meta usa primeiro qualquer saldo/Fundos disponível na conta, e só cobra a forma de pagamento automática (cartão) se esse saldo acabar. O valor exato do saldo de Fundos não é possível confirmar por aqui — <a href="${billingUrl}" target="_blank" rel="noopener noreferrer" style="color:#93c5fd;">veja no Gerenciador de Anúncios</a>.
-              </div>
-
-              <div style="margin:8px 0;padding:10px 12px;background:rgba(255,255,255,0.04);border-radius:8px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                  <div>
-                    <strong style="font-size:12.5px;">🛡️ Limite de gastos da conta</strong>
-                    <div style="font-size:12px;color:#94a3b8;margin-top:2px;">
-                      ${data.conta_anuncios?.limite_gastos
-                        ? `Gasto acumulado: ${formatarMoeda(data.conta_anuncios.gasto_periodo_atual || 0)} de ${formatarMoeda(data.conta_anuncios.limite_gastos)}`
-                        : "Nenhum limite definido na Meta — a conta pode gastar sem teto."}
-                    </div>
-                    <div style="font-size:11px;color:#64748b;margin-top:2px;">
-                      Valor acumulado desde a última redefinição na Meta — não zera sozinho todo mês; você precisa clicar em "Redefinir" no Gerenciador de Anúncios pra recomeçar a contagem.
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onclick="editarLimiteGastosMeta(${data.conta_anuncios?.limite_gastos || 0})"
-                    style="padding:5px 12px;border-radius:7px;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;font-size:12px;cursor:pointer;"
-                  >✏️ Editar limite</button>
-                </div>
-              </div>
-
-              ${data.conta_anuncios?.gasto_cartao_estimado !== null && data.conta_anuncios?.gasto_cartao_estimado !== undefined
-                ? `
-                <div style="margin:8px 0;padding:10px 12px;background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.25);border-radius:8px;">
-                  <strong style="font-size:12.5px;">💳 Gasto estimado no cartão</strong>
-                  <div style="font-size:14px;font-weight:700;color:#fb923c;margin-top:2px;">${formatarMoeda(data.conta_anuncios.gasto_cartao_estimado)}</div>
-                  <div style="font-size:11px;color:#64748b;margin-top:4px;">${escaparHtml(data.conta_anuncios.gasto_cartao_estimado_observacao || "")}</div>
-                </div>
-                `
-                : ""}
-
-              <button
-                type="button"
-                onclick="abrirGerenciarPagamentoMeta('${billingUrl}')"
-                style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1px solid rgba(255,255,255,.25);border-radius:8px;font-size:13px;color:inherit;background:transparent;cursor:pointer;margin-top:4px;opacity:.85;transition:opacity .15s"
-                onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.85'"
-              >💳 Gerenciar formas de pagamento na Meta</button>
-
-              <hr>
-              <h4>${data.pronto_para_anunciar ? "🚀 Pronto para anunciar" : "⚠️ Ajustes necessários"}</h4>
-              </div>
-            </div>
-
-            ${secaoAcoesRapidas([
-              linkAcaoRapida("🏢", "Criar/gerenciar conta de anúncios", "https://business.facebook.com/settings/ad-accounts", "sucesso"),
-              linkAcaoRapida("📄", "Criar Página do Facebook", "https://www.facebook.com/pages/create", "neutro"),
-              linkAcaoRapida("💳", "Adicionar saldo / gerenciar pagamento", billingUrl, "sucesso"),
-              linkAcaoRapida("⚙️", "Configurações do Business Manager", "https://business.facebook.com/settings", "neutro"),
-              linkAcaoRapida("❓", "Central de Ajuda da Meta", "https://www.facebook.com/business/help", "neutro"),
-            ].join(""))}
+            ${htmlAtalhosMeta(data)}
 
           </div>
         `;

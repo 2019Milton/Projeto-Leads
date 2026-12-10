@@ -1,0 +1,250 @@
+/* =====================================================================
+   Páginas no tema claro (2026-12-10): Clientes gerenciados (gestor),
+   Custos VoIP e Painel do corretor.
+
+   As três foram desenhadas só no escuro (estilos próprios em index.html,
+   voip-custos.js e recursos-corretor.js). Com o tema claro, o tema global
+   deixava títulos e parágrafos escuros sobre cartões escuros.
+
+   Só vale com body.tema-claro: o tema escuro não muda.
+   Usa a paleta --mtc-* definida em modais-tema-claro.css (carregado antes).
+
+   O painel do corretor (body.modo-painel-cliente) não tem seletor de tema:
+   segue o tema salvo no navegador, então quem usa o claro também o vê claro.
+   ===================================================================== */
+
+/* =====================================================================
+   1. Clientes gerenciados (#painel_gestor_clientes .gt-painel)
+   ===================================================================== */
+body.tema-claro .gt-painel { color: var(--mtc-texto); }
+body.tema-claro .gt-painel .gt-hero {
+  background: linear-gradient(135deg, #fff7ed, #ffffff 70%);
+  border-color: #fed7aa;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+body.tema-claro .gt-painel .gt-hero p { color: var(--mtc-suave) !important; }
+body.tema-claro .gt-painel .gt-btn:not(.gt-btn-primary) {
+  background: var(--mtc-fundo);
+  border-color: var(--mtc-borda-forte);
+  color: var(--mtc-texto-2);
+}
+body.tema-claro .gt-painel .gt-btn:not(.gt-btn-primary):hover { background: var(--mtc-fundo-hover); border-color: #94a3b8; }
+body.tema-claro .gt-painel .gt-btn-danger { background: var(--mtc-erro-fundo); border-color: var(--mtc-erro-borda); color: var(--mtc-erro-texto); }
+body.tema-claro .gt-painel :is(.gt-kpi, .gt-card) {
+  background: var(--mtc-fundo);
+  border-color: var(--mtc-borda);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+body.tema-claro .gt-painel .gt-kpi span { color: var(--mtc-suave); }
+body.tema-claro .gt-painel .gt-kpi strong,
+body.tema-claro .gt-painel .gt-metrica b { color: var(--mtc-texto); }
+body.tema-claro .gt-painel .gt-identidade p { color: var(--mtc-sutil) !important; }
+body.tema-claro .gt-painel :is(.gt-badge, .gt-chip) { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda-forte); color: var(--mtc-suave); }
+body.tema-claro .gt-painel :is(.gt-badge-on, .gt-chip-on) { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto); }
+body.tema-claro .gt-painel .gt-badge-off { background: var(--mtc-alerta-fundo); border-color: var(--mtc-alerta-borda); color: var(--mtc-alerta-texto); }
+body.tema-claro .gt-painel .gt-badge-inativo { background: var(--mtc-erro-fundo); border-color: var(--mtc-erro-borda); color: var(--mtc-erro-texto); }
+body.tema-claro .gt-painel .gt-metrica { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); }
+body.tema-claro .gt-painel .gt-metrica small { color: var(--mtc-suave) !important; }
+body.tema-claro .gt-painel .gt-vazio { border-color: #94a3b8; color: var(--mtc-suave); }
+body.tema-claro .gt-painel .gt-ajuda { color: var(--mtc-sutil) !important; }
+body.tema-claro .gt-painel .gt-previa-fatura {
+  background: linear-gradient(145deg, #eff6ff, #ffffff 70%);
+  border-color: var(--mtc-info-borda);
+}
+body.tema-claro .gt-painel .gt-previa-topo small { color: var(--mtc-link) !important; }
+body.tema-claro .gt-painel .gt-previa-topo strong { color: var(--mtc-texto); }
+body.tema-claro .gt-painel .gt-previa-topo span { color: var(--mtc-suave); }
+/* Faixa "Você está na conta de…" (aparece no topo da conta do corretor) */
+body.tema-claro .gt-contexto {
+  background: linear-gradient(135deg, #fff7ed, #ffffff);
+  border-color: #fdba74;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+body.tema-claro .gt-contexto small { color: #c2410c !important; }
+body.tema-claro .gt-contexto strong { color: var(--mtc-texto); }
+
+/* =====================================================================
+   2. Custos VoIP (.vc-painel)
+   ===================================================================== */
+body.tema-claro .vc-painel { color: var(--mtc-texto); }
+body.tema-claro .vc-painel .vc-topo p,
+body.tema-claro .vc-painel .vc-filtros label { color: var(--mtc-suave) !important; }
+body.tema-claro .vc-painel .vc-btn:not(.vc-btn-primary) {
+  background: var(--mtc-fundo);
+  border-color: var(--mtc-borda-forte);
+  color: var(--mtc-texto-2);
+}
+body.tema-claro .vc-painel .vc-btn:not(.vc-btn-primary):hover { background: var(--mtc-fundo-hover); }
+body.tema-claro .vc-painel .vc-aviso { background: var(--mtc-info-fundo); border-color: var(--mtc-info-borda); color: var(--mtc-info-texto); }
+body.tema-claro .vc-painel .vc-aviso b { color: var(--mtc-info-texto); }
+body.tema-claro .vc-painel :is(.vc-kpi, .vc-card) {
+  background: var(--mtc-fundo);
+  border-color: var(--mtc-borda);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+body.tema-claro .vc-painel .vc-kpi span { color: var(--mtc-suave); }
+body.tema-claro .vc-painel .vc-kpi strong { color: var(--mtc-texto); }
+body.tema-claro .vc-painel .vc-kpi small { color: var(--mtc-sutil) !important; }
+body.tema-claro .vc-painel .vc-card-topo { border-bottom-color: var(--mtc-borda); }
+body.tema-claro .vc-painel .vc-card-topo span { color: var(--mtc-sutil); }
+body.tema-claro .vc-painel .vc-tabela th { background: var(--mtc-fundo-suave); color: var(--mtc-suave); border-bottom-color: var(--mtc-borda); }
+body.tema-claro .vc-painel .vc-tabela td { color: var(--mtc-texto-2); border-bottom-color: #eef2f6; }
+body.tema-claro .vc-painel .vc-tabela td strong { color: var(--mtc-texto); }
+body.tema-claro .vc-painel .vc-tabela td small { color: var(--mtc-sutil) !important; }
+body.tema-claro .vc-painel .vc-tabela tr:hover td { background: var(--mtc-fundo-suave); }
+body.tema-claro .vc-painel .vc-status { border-color: var(--mtc-borda-forte); color: var(--mtc-suave); }
+body.tema-claro .vc-painel .vc-status.ativo { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto); }
+body.tema-claro .vc-painel .vc-status.estimado { background: var(--mtc-alerta-fundo); border-color: var(--mtc-alerta-borda); color: var(--mtc-alerta-texto); }
+body.tema-claro .vc-painel .vc-vazio { color: var(--mtc-sutil); }
+
+/* =====================================================================
+   3. Painel do corretor (body.modo-painel-cliente)
+   ===================================================================== */
+/* Fundo: o tema claro global já pinta body e #app (#d8e4ef, !important), o mesmo
+   fundo do resto da plataforma; aqui só o texto. */
+body.tema-claro.modo-painel-cliente { color: var(--mtc-texto); }
+body.tema-claro .pc-topo { background: rgba(255, 255, 255, 0.92); border-bottom-color: var(--mtc-borda); }
+body.tema-claro .pc-marca strong { color: var(--mtc-texto); }
+body.tema-claro .pc-marca span { color: var(--mtc-sutil); }
+body.tema-claro .pc-leitura { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto); }
+body.tema-claro :is(.pc-sair, .pc-atualizar, .pc-nav-btn, .pc-chat-acoes button) {
+  background: var(--mtc-fundo);
+  border-color: var(--mtc-borda-forte);
+  color: var(--mtc-texto-2);
+}
+body.tema-claro :is(.pc-sair, .pc-atualizar, .pc-nav-btn):hover { background: var(--mtc-fundo-hover); }
+body.tema-claro .pc-nav-btn.ativo { background: var(--mtc-info-fundo); border-color: #3b82f6; color: var(--mtc-link); }
+body.tema-claro .pc-boas-vindas p { color: var(--mtc-suave) !important; }
+/* Textos direto sobre o fundo da página */
+body.tema-claro .pc-atualizacao,
+body.tema-claro .pc-rodape { color: var(--mtc-suave) !important; }
+body.tema-claro .pc-vazio,
+body.tema-claro .pc-tabela-nota,
+body.tema-claro .pc-periodo-rodape { color: var(--mtc-sutil) !important; }
+
+/* Cartões e números */
+body.tema-claro :is(.pc-kpi, .pc-card, .pc-periodo) {
+  background: var(--mtc-fundo);
+  border-color: var(--mtc-borda);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+body.tema-claro .pc-kpi span { color: var(--mtc-suave); }
+body.tema-claro .pc-kpi strong { color: var(--mtc-texto); }
+body.tema-claro .pc-kpi small,
+body.tema-claro .pc-card-sub { color: var(--mtc-sutil) !important; }
+body.tema-claro .pc-pipeline-label { color: var(--mtc-texto-2); }
+body.tema-claro .pc-barra { background: #e2e8f0; }
+body.tema-claro :is(.pc-campanha-item, .pc-conexao) { border-bottom-color: #eef2f6; }
+body.tema-claro .pc-campanha-item strong { color: var(--mtc-texto); }
+body.tema-claro .pc-campanha-item span { color: var(--mtc-sutil); }
+body.tema-claro :is(.pc-campanha-item em, .pc-conexao b) { background: var(--mtc-alerta-fundo); border-color: var(--mtc-alerta-borda); color: var(--mtc-alerta-texto); }
+body.tema-claro .pc-status-on { background: var(--mtc-ok-fundo) !important; border-color: var(--mtc-ok-borda) !important; color: var(--mtc-ok-texto) !important; }
+body.tema-claro .pc-destaque { background: linear-gradient(135deg, #f5f3ff, #eff6ff); border-color: #ddd6fe; }
+body.tema-claro .pc-destaque h3 { color: var(--mtc-roxo) !important; }
+body.tema-claro .pc-destaque p { color: var(--mtc-suave) !important; }
+body.tema-claro .pc-destaque b { color: var(--mtc-texto); }
+
+/* Período */
+body.tema-claro .pc-periodo-btn { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); color: var(--mtc-texto-2); }
+body.tema-claro .pc-periodo-btn span { color: var(--mtc-suave); }
+body.tema-claro .pc-periodo-btn b { color: var(--mtc-texto); }
+body.tema-claro .pc-periodo-btn small { color: var(--mtc-suave) !important; }
+body.tema-claro .pc-periodo-btn:hover { border-color: #3b82f6; }
+body.tema-claro .pc-periodo-btn.ativo { background: var(--mtc-info-fundo); border-color: #3b82f6; box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.3); }
+body.tema-claro .pc-periodo-btn.ativo span { color: var(--mtc-link); }
+body.tema-claro .pc-periodo-livre label { color: var(--mtc-suave); }
+body.tema-claro .pc-periodo-livre input { color-scheme: light; }
+body.tema-claro .pc-periodo-livre.ativo input { border-color: #3b82f6 !important; }
+body.tema-claro .pc-periodo-erro { color: #b91c1c !important; }
+
+/* Tabela de campanhas */
+body.tema-claro .pc-tabela th { color: var(--mtc-sutil); border-bottom-color: var(--mtc-borda); }
+body.tema-claro .pc-tabela td { color: var(--mtc-texto-2); border-bottom-color: #eef2f6; }
+body.tema-claro .pc-tabela td strong { color: var(--mtc-texto); }
+body.tema-claro .pc-tabela td span { color: var(--mtc-sutil); }
+body.tema-claro .pc-tabela td.pc-fechados-pos { color: var(--mtc-ok-texto); }
+body.tema-claro .pc-tabela tr.pc-sem-campanha td:first-child strong { color: var(--mtc-alerta-texto); }
+
+/* WhatsApp */
+body.tema-claro .pc-whatsapp { background: var(--mtc-fundo); border-color: var(--mtc-borda); }
+body.tema-claro .pc-conversas-coluna { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); }
+body.tema-claro .pc-recurso-topo { border-bottom-color: var(--mtc-borda); }
+body.tema-claro .pc-recurso-topo p { color: var(--mtc-sutil) !important; }
+body.tema-claro .pc-filtro { background: var(--mtc-fundo) !important; border-color: var(--mtc-borda-forte) !important; color: var(--mtc-texto) !important; }
+body.tema-claro .pc-conversa-item { border-bottom-color: var(--mtc-borda); }
+body.tema-claro :is(.pc-conversa-item:hover, .pc-conversa-item.ativo) { background: var(--mtc-info-fundo); }
+body.tema-claro .pc-conversa-item strong { color: var(--mtc-texto); }
+body.tema-claro .pc-conversa-item small { color: var(--mtc-suave) !important; }
+body.tema-claro .pc-conversa-item p { color: var(--mtc-suave) !important; }
+body.tema-claro .pc-mensagens { background: radial-gradient(circle at 100% 0, rgba(37, 99, 235, 0.05), transparent 35%); }
+body.tema-claro .pc-mensagem { background: #f1f5f9; border-color: var(--mtc-borda); color: var(--mtc-texto); }
+body.tema-claro .pc-mensagem.saida { background: #dcfce7; border-color: #bbf7d0; }
+body.tema-claro .pc-mensagem small { color: var(--mtc-suave) !important; }
+body.tema-claro .pc-compose { border-top-color: var(--mtc-borda); }
+body.tema-claro .pc-compose textarea { background: var(--mtc-fundo) !important; border-color: var(--mtc-borda-forte) !important; color: var(--mtc-texto) !important; }
+body.tema-claro .pc-compose .pc-anexo-btn { background: var(--mtc-fundo) !important; border-color: var(--mtc-borda-forte) !important; color: var(--mtc-texto-2) !important; }
+body.tema-claro .pc-compose .pc-anexo-btn:hover:not(:disabled) { background: var(--mtc-fundo-hover) !important; }
+body.tema-claro .pc-aviso-janela { background: var(--mtc-alerta-fundo); border-top-color: var(--mtc-alerta-borda); color: var(--mtc-alerta-texto); }
+body.tema-claro .pc-whatsapp-status.pronto { color: var(--mtc-ok-texto) !important; }
+body.tema-claro .pc-whatsapp-status.alerta { color: var(--mtc-alerta-texto) !important; }
+body.tema-claro .pc-whatsapp-status.erro { color: #b91c1c !important; }
+body.tema-claro .pc-template-box { background: var(--mtc-info-fundo); border-top-color: var(--mtc-info-borda); }
+body.tema-claro .pc-template-box strong { color: #1e3a8a; }
+body.tema-claro .pc-template-box small { color: var(--mtc-suave) !important; }
+body.tema-claro .pc-template-acoes select { background: var(--mtc-fundo) !important; border-color: var(--mtc-borda-forte) !important; color: var(--mtc-texto) !important; }
+body.tema-claro .pc-upload-status { background: var(--mtc-info-fundo); border-top-color: var(--mtc-info-borda); color: var(--mtc-link); }
+
+/* Ligações (VoIP) */
+body.tema-claro .pc-voip-icone { background: var(--mtc-info-fundo); border-color: var(--mtc-info-borda); }
+body.tema-claro .pc-voip-estado p { color: var(--mtc-suave) !important; }
+body.tema-claro .pc-sem-cobranca { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto); }
+body.tema-claro .pc-discador input { background: var(--mtc-fundo) !important; color: var(--mtc-texto) !important; }
+body.tema-claro .pc-discador button:not(.pc-voip-ligar):not(.pc-voip-desligar) { background: #e2e8f0; color: var(--mtc-suave); }
+body.tema-claro .pc-chamada-item { border-bottom-color: var(--mtc-borda); }
+body.tema-claro .pc-chamada-item strong { color: var(--mtc-texto); }
+body.tema-claro .pc-chamada-item span { color: var(--mtc-sutil); }
+body.tema-claro .pc-chamada-item b { color: #4f46e5; }
+body.tema-claro .pc-voip-status { border-color: var(--mtc-borda-forte); color: var(--mtc-suave); }
+body.tema-claro .pc-voip-status.ativo { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto); }
+body.tema-claro .pc-voip-status.preparado { background: var(--mtc-info-fundo); border-color: var(--mtc-info-borda); color: var(--mtc-info-texto); }
+body.tema-claro .pc-voip-chamada-status { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); color: var(--mtc-suave); }
+body.tema-claro .pc-voip-chamada-status strong { color: var(--mtc-texto); }
+body.tema-claro .pc-voip-incoming { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); }
+body.tema-claro .pc-voip-incoming b { color: #14532d; }
+body.tema-claro .pc-voip-incoming span { color: var(--mtc-ok-texto); }
+
+/* Financeiro */
+body.tema-claro .pc-fin-total { background: linear-gradient(145deg, #ecfdf3, #ffffff 70%); border-color: var(--mtc-ok-borda); }
+body.tema-claro .pc-fin-item { border-bottom-color: var(--mtc-borda); }
+body.tema-claro .pc-fin-item strong,
+body.tema-claro .pc-fin-item b { color: var(--mtc-texto); }
+body.tema-claro .pc-fin-item span { color: var(--mtc-sutil); }
+body.tema-claro .pc-fin-tag { border-color: var(--mtc-borda-forte); color: var(--mtc-suave) !important; }
+body.tema-claro .pc-fin-tag.ativo { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto) !important; }
+body.tema-claro .pc-fin-alerta { background: var(--mtc-alerta-fundo); border-color: var(--mtc-alerta-borda); color: var(--mtc-alerta-texto); }
+body.tema-claro .pc-fin-custo { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); color: var(--mtc-suave); }
+
+/* =====================================================================
+   4. Cores escritas direto no HTML (style="color:…") dessas páginas
+   ===================================================================== */
+/* Prévia da fatura do gestor (renderItensFaturaGestor) */
+body.tema-claro .gt-painel .gt-previa-fatura [style*="color:#e2e8f0"] { color: var(--mtc-texto) !important; }
+body.tema-claro .gt-painel .gt-previa-fatura [style*="color:#94a3b8"] { color: var(--mtc-suave) !important; }
+body.tema-claro .gt-painel .gt-previa-fatura [style*="color:#fbbf24"] { color: var(--mtc-alerta-texto) !important; }
+body.tema-claro .gt-painel .gt-previa-fatura [style*="color:#86efac"] { color: var(--mtc-ok-texto) !important; }
+body.tema-claro .gt-painel .gt-previa-fatura [style*="rgba(255,255,255,0.06)"] { border-color: var(--mtc-borda) !important; }
+body.tema-claro .gt-painel .gt-previa-fatura [style*="background:rgba(255,255,255,0.02)"] { background: rgba(255, 255, 255, 0.7) !important; }
+
+/* Etiquetas de acesso/WhatsApp/VoIP nos cartões dos corretores */
+body.tema-claro .gt-painel .gt-recurso-status { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda-forte); color: var(--mtc-suave); }
+body.tema-claro .gt-painel .gt-recurso-status.ativo { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto); }
+body.tema-claro .gt-painel .gt-recurso-status.espera { background: var(--mtc-alerta-fundo); border-color: var(--mtc-alerta-borda); color: var(--mtc-alerta-texto); }
+body.tema-claro .gt-painel .gt-recurso-status.preparado { background: var(--mtc-info-fundo); border-color: var(--mtc-info-borda); color: var(--mtc-info-texto); }
+body.tema-claro .gt-painel .gt-recurso-status.erro { background: var(--mtc-erro-fundo); border-color: var(--mtc-erro-borda); color: var(--mtc-erro-texto); }
+
+/* Painel do corretor: VoIP (custos do mês) e Financeiro */
+body.tema-claro .pc-app [style*="color:#fff"]:not([style*="background"]) { color: var(--mtc-texto) !important; }
+body.tema-claro .pc-app :is([style*="color:#93c5fd"], [style*="color:#bfdbfe"]) { color: var(--mtc-info-texto) !important; }
+body.tema-claro .pc-app [style*="color:#86efac"] { color: var(--mtc-ok-texto) !important; }
+body.tema-claro .pc-app [style*="color:#fbbf24"] { color: var(--mtc-alerta-texto) !important; }
+body.tema-claro .pc-app :is([style*="color:#93a4bb"], [style*="color:#8190a7"]) { color: var(--mtc-suave) !important; }

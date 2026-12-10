@@ -1,0 +1,1082 @@
+/* =========================================================
+   Formulário "Criar Campanha" (modal) e as mesmas seções no
+   modal "Editar campanha" (os <details> são movidos para
+   #editar_campanha_campos durante a edição).
+
+   Convenção visual (a mesma do modal Meta Ads, meta-detalhes-ui.css):
+   - BOTÃO  → ação aqui na plataforma. Forma preenchida, borda e sombra
+              leve. Azul sólido = ação principal (Criar campanha).
+              Roxo = ação com IA.
+   - LINK   → abre outro site em nova guia. Texto azul sublinhado com ↗.
+   - OPÇÃO  → rádio/caixa de seleção dentro de um cartão clicável; a
+              escolhida fica com borda azul.
+   - ETIQUETA (IA preencheu / Preencher manualmente) → só informa:
+              ponto colorido, sem borda e sem cursor de clique.
+   - texto cinza (.cc-ajuda e afins) → informação.
+
+   :is(#card-criar-campanha, #editar_campanha_campos) = :is(#card-criar-campanha, #editar_campanha_campos). Seletores com id
+   vencem as regras globais (.card label, .card input, cor do nicho com
+   !important, p/small com !important).
+   ========================================================= */
+
+/* ── Paleta (tema escuro) ── */
+:is(#card-criar-campanha, #editar_campanha_campos), #ia_criador_campanha_box, #nicho_campanha_tabs_wrap {
+  --cc-superficie: #0c1424;
+  --cc-superficie-2: #111b2e;
+  --cc-campo: #0a1220;
+  --cc-borda: #1f2b40;
+  --cc-borda-forte: #2f3e57;
+  --cc-borda-hover: #4b5f82;
+  --cc-texto: #e2e8f0;
+  --cc-texto-forte: #f8fafc;
+  --cc-suave: #9aa8bc;
+  --cc-sutil: #6b7a90;
+  --cc-link: #6cb0ff;
+  --cc-link-hover: #a5cdff;
+  --cc-foco: #3b82f6;
+  --cc-escolha-fundo: rgba(59,130,246,0.14);
+  --cc-btn-fundo: #1b2640;
+  --cc-btn-fundo-hover: #243252;
+  --cc-btn-borda: #34445f;
+  --cc-btn-borda-hover: #4b5f82;
+  --cc-btn-sombra: 0 1px 0 rgba(0,0,0,0.45);
+  --cc-primario: #2563eb;
+  --cc-primario-hover: #1d4ed8;
+  --cc-ia: #7c3aed;
+  --cc-ia-hover: #6d28d9;
+  --cc-ia-fundo: rgba(124,58,237,0.08);
+  --cc-ia-borda: rgba(139,92,246,0.35);
+  --cc-info-fundo: rgba(148,163,184,0.09);
+  --cc-info-borda: #475569;
+  --cc-ok: #4ade80;
+  --cc-ok-fundo: rgba(34,197,94,0.1);
+  --cc-alerta: #fbbf24;
+  --cc-alerta-fundo: rgba(245,158,11,0.1);
+  --cc-erro: #f87171;
+  --cc-erro-fundo: rgba(239,68,68,0.12);
+  --cc-erro-borda: rgba(248,113,113,0.42);
+  --cc-rodape-fundo: rgba(9,15,31,0.96);
+}
+
+/* ── Modal ── */
+.integ-modal-box:has(#card-criar-campanha) {
+  max-width: 900px;
+  max-height: 92vh;
+}
+#criar_campanha_modal_corpo { padding: 18px 22px 0; }
+
+#criar_campanha_modal_corpo #nicho_campanha_container { gap: 0; }
+#criar_campanha_modal_corpo #card-criar-campanha {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: var(--cc-texto) !important;
+}
+/* O título já está no cabeçalho do modal; fica só a frase de apoio */
+#criar_campanha_modal_corpo #card-criar-campanha .criar-campanha-cabecalho {
+  display: block !important;
+  margin: 0 0 18px !important;
+  padding: 0 !important;
+  cursor: default !important;
+  pointer-events: none;
+  background: none !important;
+  border: none !important;
+}
+#criar_campanha_modal_corpo #card-criar-campanha .criar-campanha-titulo { display: none !important; }
+#criar_campanha_modal_corpo #card-criar-campanha .criar-campanha-descricao {
+  display: block !important;
+  margin: 0 !important;
+  color: var(--cc-suave) !important;
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
+}
+
+/* ── Abas de nicho (acima do formulário) ── */
+#criar_campanha_modal_corpo #nicho_campanha_tabs_wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 16px !important;
+  padding: 0 !important;
+  background: none !important;
+  border: none !important;
+}
+#criar_campanha_modal_corpo #nicho_campanha_tabs_wrap .nicho-tabs-label {
+  color: var(--cc-texto-forte) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+#criar_campanha_modal_corpo #nicho_campanha_tabs_wrap .nicho-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: none !important;
+  border: none !important;
+}
+#criar_campanha_modal_corpo #nicho_campanha_tabs_wrap .nicho-tab {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 7px 14px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--cc-btn-borda) !important;
+  background: var(--cc-btn-fundo) !important;
+  color: var(--cc-texto) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: var(--cc-btn-sombra) !important;
+  transform: none !important;
+}
+#criar_campanha_modal_corpo #nicho_campanha_tabs_wrap .nicho-tab.ativo {
+  border-color: var(--nicho-cor, var(--cc-foco)) !important;
+  background: var(--cc-escolha-fundo) !important;
+  color: var(--cc-texto-forte) !important;
+  box-shadow: inset 0 0 0 1px var(--nicho-cor, var(--cc-foco)) !important;
+}
+
+/* ── Plataformas (escolha múltipla) ── */
+:is(#card-criar-campanha, #editar_campanha_campos) > .advanced-full:first-of-type > label {
+  font-size: 14px !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .campanha-plat-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .plat-sel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 8px 14px 8px 10px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--cc-btn-borda) !important;
+  background: var(--cc-btn-fundo) !important;
+  color: var(--cc-texto) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  box-shadow: var(--cc-btn-sombra) !important;
+  transform: none !important;
+}
+/* Caixinha de seleção: deixa claro que dá para marcar várias */
+:is(#card-criar-campanha, #editar_campanha_campos) .plat-sel-btn::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1.5px solid var(--cc-sutil);
+  box-sizing: border-box;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .plat-sel-btn:not(:disabled):not(.ativa):hover {
+  border-color: var(--cc-btn-borda-hover) !important;
+  background: var(--cc-btn-fundo-hover) !important;
+  color: var(--cc-texto-forte) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .plat-sel-btn.ativa {
+  border-color: var(--cc-foco) !important;
+  background: var(--cc-escolha-fundo) !important;
+  color: var(--cc-texto-forte) !important;
+  box-shadow: inset 0 0 0 1px var(--cc-foco) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .plat-sel-btn.ativa::before {
+  border-color: var(--cc-foco);
+  background: var(--cc-foco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 11px no-repeat;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .plat-sel-btn svg { flex: 0 0 auto; }
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-em-breve {
+  margin-top: 4px;
+  color: var(--cc-sutil);
+  font-size: 12px;
+}
+
+/* ── IA (criador de anúncio) ── */
+#ia_criador_campanha_box {
+  margin: 18px 0 0 !important;
+  padding: 16px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--cc-ia-borda) !important;
+  background: var(--cc-ia-fundo) !important;
+  box-shadow: none !important;
+  color: var(--cc-texto) !important;
+}
+#ia_criador_campanha_box #ia_criador_titulo {
+  margin: 0 0 4px !important;
+  color: var(--cc-texto-forte) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+#ia_criador_campanha_box #ia_criador_descricao {
+  margin: 0 0 12px !important;
+  color: var(--cc-suave) !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+#ia_criador_campanha_box #ia_campanha_contexto {
+  width: 100% !important;
+  box-sizing: border-box;
+  min-height: 74px;
+  margin: 0 0 12px !important;
+  padding: 10px 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--cc-borda-forte) !important;
+  background: var(--cc-campo) !important;
+  color: var(--cc-texto-forte) !important;
+  font: inherit;
+  font-size: 13.5px !important;
+  line-height: 1.5;
+  resize: vertical;
+}
+#ia_criador_campanha_box #btn_gerar_campanha_ia {
+  display: inline-flex;
+  align-items: center;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 9px 16px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--cc-ia) !important;
+  background: var(--cc-ia) !important;
+  color: #fff !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.35) !important;
+  transform: none !important;
+  cursor: pointer;
+}
+#ia_criador_campanha_box #btn_gerar_campanha_ia:hover:not(:disabled) {
+  background: var(--cc-ia-hover) !important;
+  border-color: var(--cc-ia-hover) !important;
+}
+#ia_criador_campanha_box #btn_gerar_campanha_ia:disabled { opacity: .6; cursor: wait; }
+
+/* ── Abas por rede (2+ redes) ── */
+:is(#card-criar-campanha, #editar_campanha_campos) #campanha_plat_abas:not(:has(> .campanha-drawer-aba + .campanha-drawer-aba)) { display: none !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) #campanha_plat_abas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 4px !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) #campanha_plat_abas .campanha-drawer-aba {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 7px 14px !important;
+  font-size: 13px !important;
+  transform: none !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-abas-legenda {
+  flex: 1 0 100%;
+  color: var(--cc-suave);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ── Seções numeradas ── */
+:is(#card-criar-campanha, #editar_campanha_campos) { counter-reset: cc-secao; }
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign {
+  counter-increment: cc-secao;
+  margin: 14px 0 0 !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--cc-borda) !important;
+  background: var(--cc-superficie) !important;
+  box-shadow: none !important;
+  color: var(--cc-texto) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign[open] { padding-bottom: 18px !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > summary {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  border: none !important;
+  border-radius: 12px !important;
+  background: none !important;
+  color: var(--cc-texto-forte) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  list-style: none;
+  cursor: pointer;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > summary::-webkit-details-marker { display: none; }
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > summary::before {
+  content: counter(cc-secao);
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--cc-escolha-fundo);
+  color: var(--cc-link);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > summary::after {
+  content: "";
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--cc-sutil);
+  border-bottom: 2px solid var(--cc-sutil);
+  transform: rotate(-45deg);
+  transition: transform .15s;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign[open] > summary::after { transform: rotate(45deg); }
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > summary:hover { background: rgba(148,163,184,0.05) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign[open] > summary {
+  border-bottom: 1px solid var(--cc-borda) !important;
+  border-radius: 12px 12px 0 0 !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > summary:focus-visible { outline: 2px solid var(--cc-foco); outline-offset: -2px; }
+/* Com 2+ redes, a seção mostra a cor da rede da aba ativa */
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > summary.cc-secao-plat { box-shadow: inset 3px 0 0 var(--cc-plat-cor) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > summary.cc-secao-plat::before {
+  background: var(--cc-plat-cor);
+  color: #fff;
+}
+
+/* Conteúdo das seções */
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > :not(summary) {
+  margin-left: 18px !important;
+  margin-right: 18px !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > .advanced-grid,
+:is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > #bloco_orcamento { margin-top: 18px !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-grid {
+  gap: 18px 16px !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-grid > *,
+:is(#card-criar-campanha, #editar_campanha_campos) .campaign-setup-grid > * {
+  min-width: 0;
+  background: none;
+  border: none;
+}
+
+/* Sub-blocos (antes caixas dentro de caixas): agora só um divisor */
+:is(#card-criar-campanha, #editar_campanha_campos) .campaign-setup-section {
+  margin-top: 18px !important;
+  padding: 18px 0 0 !important;
+  border: none !important;
+  border-top: 1px solid var(--cc-borda) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-grid > .campaign-setup-section { margin-top: 0 !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .campaign-setup-section h4 {
+  margin: 0 0 4px !important;
+  color: var(--cc-texto-forte) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+/* Na criação, "Onde anunciar" é só uma frase (a aba já define a rede) */
+:is(#card-criar-campanha, #editar_campanha_campos) #bloco_onde_anunciar:has(> .advanced-checks[style*="none"]) h4 { display: none; }
+:is(#card-criar-campanha, #editar_campanha_campos) #bloco_onde_anunciar:has(> .advanced-checks[style*="none"]) > p { margin: 0 !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-subsection {
+  gap: 2px !important;
+  margin-top: 6px !important;
+  padding-top: 16px !important;
+  border-top: 1px solid var(--cc-borda) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-subsection:first-child { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-subsection h5 {
+  color: var(--cc-texto-forte) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .detailed-targeting-panel {
+  margin-top: 18px !important;
+  padding: 14px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--cc-borda) !important;
+  background: var(--cc-superficie-2) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .detailed-targeting-panel > strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--cc-texto-forte) !important;
+  font-size: 14px;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-subbloco {
+  margin: 14px 0 0;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--cc-borda);
+  background: var(--cc-superficie-2);
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-subbloco:first-child { margin-top: 0; }
+:is(#card-criar-campanha, #editar_campanha_campos) #tiktok_formato_criativo_bloco { margin: 0 0 18px; }
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-subcampo { margin-top: 12px; }
+
+/* Campo da rede da aba ativa (só com 2+ redes) */
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-campo-plat {
+  padding-left: 12px !important;
+  box-shadow: inset 3px 0 0 var(--cc-plat-cor) !important;
+}
+
+/* ── Rótulos e ajuda ── */
+:is(#card-criar-campanha, #editar_campanha_campos) label,
+#ia_criador_campanha_box label {
+  display: block;
+  margin: 0 0 7px !important;
+  color: var(--cc-texto-forte) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.35;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-opcional {
+  color: var(--cc-sutil) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-ajuda,
+:is(#card-criar-campanha, #editar_campanha_campos) small,
+:is(#card-criar-campanha, #editar_campanha_campos) .simple-advanced-note,
+:is(#card-criar-campanha, #editar_campanha_campos) .campaign-setup-section > p,
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-subsection p,
+:is(#card-criar-campanha, #editar_campanha_campos) .detailed-targeting-panel > p,
+:is(#card-criar-campanha, #editar_campanha_campos) .perguntas-rapidas-ajuda,
+:is(#card-criar-campanha, #editar_campanha_campos) .targeting-empty,
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-em-breve {
+  display: block;
+  margin: 6px 0 0 !important;
+  color: var(--cc-suave) !important;
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  opacity: 1 !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-em-breve { color: var(--cc-sutil) !important; font-size: 12px !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .campaign-setup-section > h4 + p,
+:is(#card-criar-campanha, #editar_campanha_campos) .detailed-targeting-panel > strong + p { margin-top: 0 !important; margin-bottom: 12px !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .simple-advanced-note { grid-column: 1 / -1; margin: 0 !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-ajuda--alerta { color: var(--cc-alerta) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .adv-custo-desc.visivel {
+  margin-top: 8px !important;
+  color: var(--cc-suave) !important;
+  font-size: 12.5px !important;
+}
+
+/* Botão "i" de ajuda: pequeno, discreto, mas clicável */
+:is(#card-criar-campanha, #editar_campanha_campos) .info-icone,
+#ia_criador_campanha_box .info-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px !important;
+  height: 17px !important;
+  min-width: 0 !important;
+  margin: 0 0 0 5px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--cc-btn-borda-hover) !important;
+  background: transparent !important;
+  color: var(--cc-suave) !important;
+  font: italic 700 10.5px/1 Georgia, serif !important;
+  vertical-align: 1px;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: pointer;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .info-icone:hover { border-color: var(--cc-link) !important; color: var(--cc-link) !important; }
+
+/* ── Campos ── */
+:is(#card-criar-campanha, #editar_campanha_campos) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+:is(#card-criar-campanha, #editar_campanha_campos) select,
+:is(#card-criar-campanha, #editar_campanha_campos) textarea {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  min-height: 40px;
+  margin: 0 !important;
+  padding: 9px 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--cc-borda-forte) !important;
+  background-color: var(--cc-campo) !important;
+  color: var(--cc-texto-forte) !important;
+  font-family: inherit;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  box-shadow: none !important;
+  transition: border-color .15s, box-shadow .15s;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) textarea { min-height: 88px; resize: vertical; }
+:is(#card-criar-campanha, #editar_campanha_campos) input::placeholder, :is(#card-criar-campanha, #editar_campanha_campos) textarea::placeholder { color: var(--cc-sutil) !important; opacity: 1; }
+:is(#card-criar-campanha, #editar_campanha_campos) input:not([type="checkbox"]):not([type="radio"]):hover,
+:is(#card-criar-campanha, #editar_campanha_campos) select:hover,
+:is(#card-criar-campanha, #editar_campanha_campos) textarea:hover { border-color: var(--cc-borda-hover) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) input:not([type="checkbox"]):not([type="radio"]):focus,
+:is(#card-criar-campanha, #editar_campanha_campos) select:focus,
+:is(#card-criar-campanha, #editar_campanha_campos) textarea:focus {
+  outline: none !important;
+  border-color: var(--cc-foco) !important;
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.22) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) input:disabled, :is(#card-criar-campanha, #editar_campanha_campos) select:disabled, :is(#card-criar-campanha, #editar_campanha_campos) textarea:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Data e hora: é um campo (abre o calendário), não uma ação */
+:is(#card-criar-campanha, #editar_campanha_campos) .cal-picker-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100% !important;
+  min-height: 40px;
+  margin: 0 !important;
+  padding: 9px 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--cc-borda-forte) !important;
+  background: var(--cc-campo) !important;
+  color: var(--cc-texto-forte) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  text-align: left;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: pointer;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cal-picker-btn:hover { border-color: var(--cc-borda-hover) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .cal-picker-icon { display: inline-flex; color: var(--cc-suave); font-size: 0 !important; }
+
+/* ── Opções (rádio / caixa de seleção) ── */
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: auto !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 9px 14px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--cc-borda-forte) !important;
+  background: var(--cc-campo) !important;
+  color: var(--cc-texto) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.35;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-checks label:hover { border-color: var(--cc-borda-hover) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-checks label:has(input:checked) {
+  border-color: var(--cc-foco) !important;
+  background: var(--cc-escolha-fundo) !important;
+  color: var(--cc-texto-forte) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-checks label:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+:is(#card-criar-campanha, #editar_campanha_campos) .advanced-checks input,
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-subbloco input[type="radio"] {
+  flex: 0 0 auto;
+  width: 16px !important;
+  height: 16px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  accent-color: var(--cc-foco);
+  cursor: pointer;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .destino-site-modo {
+  margin-top: 14px !important;
+  padding: 14px !important;
+  border: 1px solid var(--cc-borda) !important;
+  border-radius: 10px !important;
+  background: var(--cc-superficie-2) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .destino-site-modo-titulo {
+  margin: 0 0 10px !important;
+  color: var(--cc-texto-forte) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .destino-site-recomendado {
+  margin-left: 2px !important;
+  padding: 2px 8px !important;
+  background: var(--cc-ok-fundo) !important;
+  color: var(--cc-ok) !important;
+  font-size: 11px !important;
+}
+
+/* ── Avisos e informações ── */
+:is(#card-criar-campanha, #editar_campanha_campos) .channel-picker-status,
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-aviso {
+  display: block;
+  margin: 12px 0 0 !important;
+  padding: 10px 12px !important;
+  border: none !important;
+  border-left: 3px solid var(--cc-info-borda) !important;
+  border-radius: 8px !important;
+  background: var(--cc-info-fundo) !important;
+  color: var(--cc-texto) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  box-shadow: none !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .channel-picker-status.alerta,
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-aviso--alerta {
+  border-left-color: var(--cc-alerta) !important;
+  background: var(--cc-alerta-fundo) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .channel-picker-status.sucesso {
+  border-left-color: var(--cc-ok) !important;
+  background: var(--cc-ok-fundo) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-aviso strong { display: block; margin-bottom: 2px; color: var(--cc-texto-forte); }
+:is(#card-criar-campanha, #editar_campanha_campos) .channel-picker-status b,
+:is(#card-criar-campanha, #editar_campanha_campos) .channel-picker-status strong { color: var(--cc-texto-forte); }
+#criar_campanha_modal_corpo #orcamento_aviso_rt { border-radius: 8px !important; font-weight: 500 !important; }
+
+/* ── Botões (ação aqui na plataforma) ── */
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 10px;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-btn,
+:is(#card-criar-campanha, #editar_campanha_campos) #btn-adicionar-imagem,
+:is(#card-criar-campanha, #editar_campanha_campos) #btn-gerar-banner-campanha,
+:is(#card-criar-campanha, #editar_campanha_campos) .btn-video-anuncio,
+:is(#card-criar-campanha, #editar_campanha_campos) .btn-secundario,
+:is(#card-criar-campanha, #editar_campanha_campos) .detailed-targeting-search button,
+:is(#card-criar-campanha, #editar_campanha_campos) .site-codigo-acoes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 8px 15px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--cc-btn-borda) !important;
+  background: var(--cc-btn-fundo) !important;
+  color: var(--cc-texto-forte) !important;
+  font-family: inherit;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  box-shadow: var(--cc-btn-sombra) !important;
+  transform: none !important;
+  cursor: pointer;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-btn:hover:not(:disabled),
+:is(#card-criar-campanha, #editar_campanha_campos) #btn-adicionar-imagem:hover:not(:disabled),
+:is(#card-criar-campanha, #editar_campanha_campos) #btn-gerar-banner-campanha:hover:not(:disabled),
+:is(#card-criar-campanha, #editar_campanha_campos) .btn-video-anuncio:hover:not(:disabled),
+:is(#card-criar-campanha, #editar_campanha_campos) .btn-secundario:hover:not(:disabled),
+:is(#card-criar-campanha, #editar_campanha_campos) .detailed-targeting-search button:hover:not(:disabled),
+:is(#card-criar-campanha, #editar_campanha_campos) .site-codigo-acoes button:hover:not(:disabled) {
+  border-color: var(--cc-btn-borda-hover) !important;
+  background: var(--cc-btn-fundo-hover) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-btn--mini { padding: 6px 12px !important; font-size: 12.5px !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .btn-video-anuncio.remover {
+  border-color: var(--cc-erro-borda) !important;
+  background: var(--cc-erro-fundo) !important;
+  color: var(--cc-erro) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-btn:disabled, :is(#card-criar-campanha, #editar_campanha_campos) .btn-video-anuncio:disabled { opacity: .6; cursor: not-allowed; }
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-btn:focus-visible,
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-link:focus-visible,
+:is(#card-criar-campanha, #editar_campanha_campos) .plat-sel-btn:focus-visible,
+:is(#card-criar-campanha, #editar_campanha_campos) .btn-secundario:focus-visible,
+:is(#card-criar-campanha, #editar_campanha_campos) #btn-adicionar-imagem:focus-visible,
+:is(#card-criar-campanha, #editar_campanha_campos) #btn-gerar-banner-campanha:focus-visible {
+  outline: 2px solid var(--cc-foco) !important;
+  outline-offset: 2px;
+}
+/* "Gerar/Editar criativo" abre o gerador com IA: mesmo botão, detalhe roxo */
+:is(#card-criar-campanha, #editar_campanha_campos) #btn-gerar-banner-campanha {
+  border-color: var(--cc-ia-borda) !important;
+  background: var(--cc-ia-fundo) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) #btn-gerar-banner-campanha::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+  color: #a78bfa;
+}
+
+/* Linha "Adicionar imagens / Gerar criativo" */
+:is(#card-criar-campanha, #editar_campanha_campos) #imagens-container { margin-bottom: 10px; }
+:is(#card-criar-campanha, #editar_campanha_campos) #btn-adicionar-imagem { margin-right: 8px !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) #imagens_anuncio_ordem_info { margin-top: 10px !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) #video_anuncio_label { margin-top: 22px !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .imagem-item {
+  border-color: var(--cc-borda-forte) !important;
+  background: var(--cc-campo) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .video-anuncio-card {
+  border: 1px solid var(--cc-borda-forte) !important;
+  border-radius: 10px !important;
+  background: var(--cc-campo) !important;
+  box-shadow: none !important;
+}
+
+/* Busca de interesses / localidade: campo + botão lado a lado */
+:is(#card-criar-campanha, #editar_campanha_campos) .detailed-targeting-search { display: flex; gap: 8px; align-items: stretch; }
+:is(#card-criar-campanha, #editar_campanha_campos) .detailed-targeting-search input { flex: 1 1 auto; }
+
+/* ── LINK (abre outro site em nova guia) ── */
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-link {
+  color: var(--cc-link) !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  cursor: pointer;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-link:hover { color: var(--cc-link-hover) !important; text-decoration-thickness: 2px !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-link-seta { display: inline-block; margin-left: 3px; text-decoration: none; }
+
+/* ── Marcações da IA ── */
+/* Campo que a IA preencheu / que falta preencher: barra lateral, sem caixa */
+:is(#card-criar-campanha, #editar_campanha_campos) .ia-campo-preenchido,
+:is(#card-criar-campanha, #editar_campanha_campos) .ia-campo-pendente {
+  padding-left: 12px !important;
+  border-color: transparent !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .ia-campo-preenchido { box-shadow: inset 3px 0 0 var(--cc-ok) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .ia-campo-pendente { box-shadow: inset 3px 0 0 var(--cc-alerta) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .campaign-setup-section.ia-campo-preenchido,
+:is(#card-criar-campanha, #editar_campanha_campos) .campaign-setup-section.ia-campo-pendente { border-top-color: var(--cc-borda) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .ia-campo-preenchido :is(input, select, textarea),
+:is(#card-criar-campanha, #editar_campanha_campos) .ia-campo-pendente :is(input, select, textarea) { box-shadow: none !important; }
+/* Etiqueta: só informa (sem borda, sem cara de botão) */
+:is(#card-criar-campanha, #editar_campanha_campos) .ia-flag-campo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 12px 0 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  vertical-align: middle;
+  cursor: default;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .ia-flag-campo::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .ia-flag-campo.preenchido { color: var(--cc-ok) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .ia-flag-campo.pendente { color: var(--cc-alerta) !important; }
+
+/* Erros de validação continuam bem visíveis */
+:is(#card-criar-campanha, #editar_campanha_campos) .campo-validacao-erro :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea),
+:is(#card-criar-campanha, #editar_campanha_campos) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select, textarea).campo-validacao-erro {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239,68,68,0.22) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .validacao-campanha-msg {
+  margin: 8px 0 0 !important;
+  padding: 9px 12px !important;
+  border: none !important;
+  border-left: 3px solid #ef4444 !important;
+  border-radius: 8px !important;
+  background: var(--cc-erro-fundo) !important;
+  color: var(--cc-erro) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+/* ── Rodapé com a ação principal ── */
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-rodape {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin: 18px -22px 0;
+  padding: 14px 22px;
+  border-top: 1px solid var(--cc-borda);
+  background: var(--cc-rodape-fundo);
+  backdrop-filter: blur(6px);
+}
+:is(#card-criar-campanha, #editar_campanha_campos) #btn_publicar_campanha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 190px;
+  margin: 0 !important;
+  padding: 11px 24px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--cc-primario) !important;
+  background: var(--cc-primario) !important;
+  color: #fff !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.35), 0 6px 18px rgba(37,99,235,0.28) !important;
+  transform: none !important;
+  cursor: pointer;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) #btn_publicar_campanha:hover:not(:disabled) {
+  background: var(--cc-primario-hover) !important;
+  border-color: var(--cc-primario-hover) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) #btn_publicar_campanha:disabled { opacity: .6; cursor: wait; }
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-progresso { flex: 1 1 auto; min-width: 0; }
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-progresso-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) #publicar_progresso_label { color: var(--cc-suave); }
+:is(#card-criar-campanha, #editar_campanha_campos) #publicar_progresso_pct { color: var(--cc-texto-forte); font-weight: 700; }
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-progresso-trilho {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--cc-borda);
+  overflow: hidden;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) #publicar_progresso_bar {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--cc-primario);
+  transition: width .4s ease;
+}
+/* Fora do modal de criação (ex.: página antiga), sem margens negativas */
+#editar_campanha_campos .cc-rodape { margin: 18px 0 0; padding: 14px 0; }
+
+/* ── Telas estreitas ── */
+@media (max-width: 640px) {
+  #criar_campanha_modal_corpo { padding: 14px 14px 0; }
+  :is(#card-criar-campanha, #editar_campanha_campos) .advanced-grid,
+  :is(#card-criar-campanha, #editar_campanha_campos) .campaign-setup-grid { grid-template-columns: 1fr !important; }
+  :is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > :not(summary) { margin-left: 14px !important; margin-right: 14px !important; }
+  :is(#card-criar-campanha, #editar_campanha_campos) .cc-rodape { margin: 18px -14px 0; padding: 12px 14px; }
+  :is(#card-criar-campanha, #editar_campanha_campos) #btn_publicar_campanha { flex: 1 1 auto; }
+}
+
+/* =========================================================
+   Tema claro
+   ========================================================= */
+body.tema-claro .integ-modal-box:has(#card-criar-campanha) {
+  background: #f6f8fb;
+  border-color: #dfe6ef;
+  box-shadow: 0 24px 64px rgba(15,23,42,0.22);
+}
+body.tema-claro .integ-modal-box:has(#card-criar-campanha) .integ-modal-header {
+  background: #ffffff;
+  border-bottom-color: #dfe6ef;
+}
+body.tema-claro .integ-modal-box:has(#card-criar-campanha) .integ-modal-header span { color: #0f172a; }
+body.tema-claro .integ-modal-box:has(#card-criar-campanha) .integ-modal-fechar { color: #64748b; }
+body.tema-claro .integ-modal-box:has(#card-criar-campanha) .integ-modal-fechar:hover { color: #0f172a; }
+
+body.tema-claro :is(#card-criar-campanha, #editar_campanha_campos),
+body.tema-claro #ia_criador_campanha_box,
+body.tema-claro #nicho_campanha_tabs_wrap {
+  --cc-superficie: #ffffff;
+  --cc-superficie-2: #f8fafc;
+  --cc-campo: #ffffff;
+  --cc-borda: #dfe6ef;
+  --cc-borda-forte: #c3cfdd;
+  --cc-borda-hover: #94a3b8;
+  --cc-texto: #1e293b;
+  --cc-texto-forte: #0f172a;
+  --cc-suave: #4b5b70;
+  --cc-sutil: #64748b;
+  --cc-link: #1d4ed8;
+  --cc-link-hover: #1e3a8a;
+  --cc-foco: #2563eb;
+  --cc-escolha-fundo: #eaf1fe;
+  --cc-btn-fundo: #ffffff;
+  --cc-btn-fundo-hover: #f1f5f9;
+  --cc-btn-borda: #c3cfdd;
+  --cc-btn-borda-hover: #94a3b8;
+  --cc-btn-sombra: 0 1px 2px rgba(15,23,42,0.08);
+  --cc-ia-fundo: #f6f2ff;
+  --cc-ia-borda: #d8c8fb;
+  --cc-info-fundo: #f1f5f9;
+  --cc-info-borda: #94a3b8;
+  --cc-ok: #15803d;
+  --cc-ok-fundo: #e5f7ec;
+  --cc-alerta: #b45309;
+  --cc-alerta-fundo: #fff5dd;
+  --cc-erro: #b91c1c;
+  --cc-erro-fundo: #fdecec;
+  --cc-erro-borda: #f0a3a3;
+  --cc-rodape-fundo: rgba(246,248,251,0.96);
+}
+body.tema-claro :is(#card-criar-campanha, #editar_campanha_campos) details.advanced-campaign > summary:hover { background: #f8fafc !important; }
+body.tema-claro :is(#card-criar-campanha, #editar_campanha_campos) .channel-picker-status.alerta,
+body.tema-claro :is(#card-criar-campanha, #editar_campanha_campos) .cc-aviso--alerta { border-left-color: #d97706 !important; }
+body.tema-claro :is(#card-criar-campanha, #editar_campanha_campos) .channel-picker-status.sucesso { border-left-color: #16a34a !important; }
+body.tema-claro :is(#card-criar-campanha, #editar_campanha_campos) .ia-campo-pendente { box-shadow: inset 3px 0 0 #d97706 !important; }
+body.tema-claro :is(#card-criar-campanha, #editar_campanha_campos) .ia-campo-preenchido { box-shadow: inset 3px 0 0 #16a34a !important; }
+body.tema-claro :is(#card-criar-campanha, #editar_campanha_campos) #btn-gerar-banner-campanha::before { color: #7c3aed; }
+body.tema-claro :is(#card-criar-campanha, #editar_campanha_campos) .validacao-campanha-msg { background: #fdecec !important; color: #991b1b !important; }
+
+/* Perguntas rápidas: mesmas opções clicáveis dos rádios/caixas */
+:is(#card-criar-campanha, #editar_campanha_campos) .perguntas-rapidas { gap: 8px !important; margin-top: 10px !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .perguntas-rapidas label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 !important;
+  padding: 9px 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--cc-borda-forte) !important;
+  background: var(--cc-campo) !important;
+  color: var(--cc-texto) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  cursor: pointer;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .perguntas-rapidas label:hover { border-color: var(--cc-borda-hover) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .perguntas-rapidas label:has(input:checked) {
+  border-color: var(--cc-foco) !important;
+  background: var(--cc-escolha-fundo) !important;
+  color: var(--cc-texto-forte) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .perguntas-rapidas input {
+  flex: 0 0 auto;
+  width: 16px !important;
+  height: 16px !important;
+  min-height: 0 !important;
+  margin: 1px 0 0 !important;
+  padding: 0 !important;
+  accent-color: var(--cc-foco);
+}
+
+/* Campos do nicho (inseridos logo após "Nome da campanha") */
+:is(#card-criar-campanha, #editar_campanha_campos) #nicho_campos_extras:not(:empty) { margin-top: 16px; }
+#criar_campanha_modal_corpo #nicho_campanha_tabs_wrap .nicho-tabs-label {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+/* Botões não herdam a largura mínima global de .card button */
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-btn,
+:is(#card-criar-campanha, #editar_campanha_campos) #btn-adicionar-imagem,
+:is(#card-criar-campanha, #editar_campanha_campos) #btn-gerar-banner-campanha,
+:is(#card-criar-campanha, #editar_campanha_campos) .btn-video-anuncio,
+:is(#card-criar-campanha, #editar_campanha_campos) .btn-secundario,
+:is(#card-criar-campanha, #editar_campanha_campos) .detailed-targeting-search button,
+:is(#card-criar-campanha, #editar_campanha_campos) .site-codigo-acoes button { min-width: 0 !important; }
+
+/* "Onde anunciar" na criação: só a frase, sem divisor próprio */
+:is(#card-criar-campanha, #editar_campanha_campos) #bloco_onde_anunciar:has(> .advanced-checks[style*="none"]) {
+  margin-top: 14px !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+}
+
+/* Lista de imagens e cartão de vídeo: cores pela paleta (antes eram fixas
+   do tema escuro e sumiam no tema claro) */
+:is(#card-criar-campanha, #editar_campanha_campos) .imagem-posicao { background: var(--cc-escolha-fundo) !important; color: var(--cc-link) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .imagem-thumb-wrap {
+  border-color: var(--cc-borda-forte) !important;
+  background: var(--cc-superficie-2) !important;
+  color: var(--cc-sutil) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .imagem-thumb-wrap.preenchido { border-color: rgba(34,197,94,0.45) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .imagem-nome { color: var(--cc-suave) !important; font-size: 13px !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .imagem-nome.preenchido { color: var(--cc-texto-forte) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) #imagens-container .imagem-acoes button {
+  border-color: var(--cc-btn-borda) !important;
+  background: var(--cc-btn-fundo) !important;
+  color: var(--cc-texto) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) #imagens-container .imagem-acoes button:hover:not(:disabled) { border-color: var(--cc-btn-borda-hover) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) #imagens-container .imagem-acoes .btn-remover-imagem:hover:not(:disabled) { border-color: var(--cc-erro-borda) !important; color: var(--cc-erro) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .video-anuncio-preview {
+  border-color: var(--cc-borda-forte) !important;
+  background: var(--cc-superficie-2) !important;
+  color: var(--cc-sutil) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) .video-anuncio-info strong { color: var(--cc-texto-forte) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) .video-anuncio-info span {
+  color: var(--cc-suave) !important;
+  font-size: 12.5px !important;
+  line-height: 1.45;
+  white-space: normal !important;
+}
+
+:is(#card-criar-campanha, #editar_campanha_campos) .cc-aviso--erro {
+  border-left-color: #ef4444 !important;
+  background: var(--cc-erro-fundo) !important;
+  color: var(--cc-erro) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) #orcamento_aviso_rt { margin-top: 10px !important; }
+
+/* Abas por rede: um botão simples com o ponto na cor da rede */
+:is(#card-criar-campanha, #editar_campanha_campos) #campanha_plat_abas .campanha-drawer-aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--cc-btn-borda) !important;
+  border-radius: 8px !important;
+  background: var(--cc-btn-fundo) !important;
+  color: var(--cc-texto) !important;
+  box-shadow: var(--cc-btn-sombra) !important;
+  font-weight: 600 !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) #campanha_plat_abas .campanha-drawer-aba::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cc-plat-cor, var(--cc-foco));
+}
+:is(#card-criar-campanha, #editar_campanha_campos) #campanha_plat_abas .campanha-drawer-aba:hover { border-color: var(--cc-btn-borda-hover) !important; }
+:is(#card-criar-campanha, #editar_campanha_campos) #campanha_plat_abas .campanha-drawer-aba.ativa {
+  border-color: var(--cc-plat-cor, var(--cc-foco)) !important;
+  background: color-mix(in srgb, var(--cc-plat-cor, #3b82f6) 16%, transparent) !important;
+  box-shadow: inset 0 0 0 1px var(--cc-plat-cor, var(--cc-foco)) !important;
+  color: var(--cc-texto-forte) !important;
+}
+:is(#card-criar-campanha, #editar_campanha_campos) #campanha_plat_abas .plat-badge {
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}

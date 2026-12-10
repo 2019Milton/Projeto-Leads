@@ -17832,6 +17832,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
 <link rel="stylesheet" href="leads-whatsapp-receptor-ui.css?v=20261014-numero-receptor1">
 <link rel="stylesheet" href="google-perfil.css">
 <link rel="stylesheet" href="meta-detalhes-ui.css?v=20261209">
+<link rel="stylesheet" href="campanha-criar-ui.css?v=20261210">
 </head>
 
 <body>
@@ -19250,29 +19251,26 @@ body.tema-claro #card-campanhas .campanha-card:hover {
             </button>
             <button type="button" class="plat-sel-btn" data-plat="tiktok"
               onclick="selecionarPlataformaCampanha('tiktok')">
-              🎵 TikTok Ads
+              <svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px;"><rect width="24" height="24" rx="6" fill="#111"/><path fill="#fff" d="M15.2 5c.3 1.7 1.4 3 3.3 3.2v2.5c-1.2 0-2.3-.3-3.3-.9v4.9c0 2.8-2.1 4.6-4.6 4.6S6 17.5 6 14.9c0-2.8 2.4-4.8 5.2-4.4v2.6c-1.3-.3-2.6.5-2.6 1.8 0 1.1.9 1.9 1.9 1.9 1.2 0 2-.8 2-2.2V5h2.7Z"/></svg> TikTok Ads
             </button>
             <button type="button" class="plat-sel-btn" data-plat="google"
               onclick="selecionarPlataformaCampanha('google')">
               <svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px;"><circle cx="7" cy="7" r="5.5" fill="#4285F4"/><circle cx="17" cy="7" r="5.5" fill="#EA4335"/><circle cx="7" cy="17" r="5.5" fill="#FBBC05"/><circle cx="17" cy="17" r="5.5" fill="#34A853"/></svg> Google Ads
             </button>
-            <button type="button" class="plat-sel-btn" disabled title="Em breve">🎬 Kwai Ads</button>
             <button type="button" class="plat-sel-btn" data-plat="linkedin"
-              onclick="selecionarPlataformaCampanha('linkedin')">💼 LinkedIn Ads</button>
-            <button type="button" class="plat-sel-btn" disabled title="Em breve">📌 Pinterest Ads</button>
-            <button type="button" class="plat-sel-btn" disabled title="Em breve">👻 Snapchat Ads</button>
-            <button type="button" class="plat-sel-btn" disabled title="Em breve">🪟 Microsoft Ads</button>
+              onclick="selecionarPlataformaCampanha('linkedin')"><svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px;"><rect width="24" height="24" rx="5" fill="#0A66C2"/><path fill="#fff" d="M7.2 9.6h2.4V18H7.2V9.6Zm1.2-3.9a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Zm3 3.9h2.3v1.2c.3-.6 1.1-1.4 2.4-1.4 2.5 0 3 1.7 3 3.8V18h-2.4v-4.2c0-1 0-2.3-1.4-2.3s-1.6 1.1-1.6 2.2V18h-2.3V9.6Z"/></svg> LinkedIn Ads</button>
           </div>
-          <small style="display:block;margin-top:6px;color:#64748b;">Marque uma ou mais redes antes de gerar com IA — o mesmo nome, imagens/vídeo e texto são reaproveitados em todas, exceto entre Facebook e Instagram: cada uma vira uma campanha própria, com tudo configurado separadamente.</small>
+          <div class="cc-ajuda">Escolha uma ou mais redes antes de gerar com IA. Nome, imagens, vídeo e texto são reaproveitados em todas — exceto entre Facebook e Instagram: cada uma vira uma campanha própria, configurada separadamente.</div>
+          <div class="cc-em-breve">Em breve: Kwai, Pinterest, Snapchat e Microsoft Ads.</div>
         </div>
 
         <div
           id="ia_criador_campanha_box"
           class="ia-ouro-destaque"
         >
-          <h4 id="ia_criador_titulo">IA Ouro - Criador de anuncio</h4>
+          <h4 id="ia_criador_titulo">IA Ouro - Criador de anúncio</h4>
           <p id="ia_criador_descricao">
-            Gere 3 opcoes de titulo, texto, descricao, perguntas e interesses com IA. Clique em gerar novamente para criar novas variacoes.
+            Gere 3 opções de título, texto, descrição, perguntas e interesses com IA. Clique em gerar novamente para criar novas variações.
           </p>
           <textarea
             id="ia_campanha_contexto"
@@ -19297,7 +19295,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
 
         <!-- ═══ SEÇÃO 1: CONFIGURAÇÃO DA CAMPANHA ═══ -->
         <details class="advanced-campaign" id="bloco_configuracao_campanha" open>
-          <summary>📋 Configuração da campanha</summary>
+          <summary>Configuração da campanha</summary>
 
           <div class="advanced-grid">
 
@@ -19315,17 +19313,13 @@ body.tema-claro #card-campanhas .campanha-card:hover {
               <select id="pagina_select" onchange="atualizarTosHint(); atualizarCanaisPaginaMeta()">
                 <option>Carregando páginas...</option>
               </select>
-              <div id="tos_lead_ads_hint" style="display:none;margin-top:6px;margin-bottom:4px;padding:8px 10px;background:#422006;border:1px solid #d97706;border-radius:6px;">
-                <span style="color:#fbbf24;font-size:12px;font-weight:600;">⚠️ Termos de Lead Ads obrigatórios</span><br>
-                <span style="color:#fde68a;font-size:12px;">Sua Página precisa aceitar os Termos de Serviço de Geração de Cadastros do Facebook. Faça isso antes de publicar.</span><br>
-                <a id="tos_lead_ads_link" href="#" target="_blank"
-                  style="display:inline-block;margin-top:6px;padding:5px 12px;background:#d97706;color:#fff;border-radius:5px;font-size:12px;font-weight:600;text-decoration:none;">
-                  Aceitar Termos agora →
-                </a>
-                <button type="button" onclick="confirmarTosAceito(document.getElementById('pagina_select').value, this)"
-                  style="display:inline-block;margin-top:6px;margin-left:6px;padding:5px 12px;background:transparent;border:1px solid #d97706;color:#fde68a;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;">
-                  Já aceitei
-                </button>
+              <div id="tos_lead_ads_hint" class="cc-aviso cc-aviso--alerta" style="display:none;">
+                <strong>Termos de Lead Ads pendentes</strong>
+                <div>Sua Página precisa aceitar os Termos de Serviço de Geração de Cadastros do Facebook antes de publicar.</div>
+                <div class="cc-acoes">
+                  <a id="tos_lead_ads_link" class="cc-link" href="#" target="_blank" rel="noopener noreferrer" title="Abre a Meta em uma nova guia">Aceitar os Termos na Meta<span class="cc-link-seta" aria-hidden="true">↗</span></a>
+                  <button type="button" class="cc-btn cc-btn--mini" onclick="confirmarTosAceito(document.getElementById('pagina_select').value, this)">Já aceitei</button>
+                </div>
               </div>
             </div>
 
@@ -19367,7 +19361,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
               id="instagram_pagina_feedback"
               class="channel-picker-status alerta"
             >
-              Selecione uma Pagina para verificar o Instagram vinculado.
+              Selecione uma Página para verificar o Instagram vinculado.
             </div>
           </section>
 
@@ -19422,12 +19416,12 @@ body.tema-claro #card-campanhas .campanha-card:hover {
               <div id="destino_site_modo_formulario_info" class="channel-picker-status">O anúncio abre o formulário da própria rede: a plataforma recebe nome e telefone, acompanha o lead e devolve os sinais de qualidade e venda. No final, o botão <b>Visitar site</b> leva ao endereço informado. Você não precisa instalar nada no site.</div>
               <div id="destino_site_modo_direto_info" class="channel-picker-status alerta" style="display:none;" data-site-codigo-pai>O clique abre direto o seu site. A plataforma <b>não recebe</b> nome e telefone de quem preencher o formulário do site: as conversões aparecem só como números nos resultados da campanha (se o site tiver o pixel da rede). Para receber os leads aqui, cole o código de <b>Integrações → Formulário do seu site</b>.</div>
             </div>
-            <div id="campanha_whatsapp_numero_bloco" style="display:none;margin:12px 0;padding:12px;border:1px solid rgba(34,197,94,.3);border-radius:10px;">
-              <label for="campanha_whatsapp_numero" style="display:block;font-weight:700;margin-bottom:7px;">Número que receberá os contatos</label>
-              <select id="campanha_whatsapp_numero" style="width:100%;padding:8px;border-radius:6px;">
+            <div id="campanha_whatsapp_numero_bloco" class="cc-subbloco" style="display:none;">
+              <label for="campanha_whatsapp_numero">Número que receberá os contatos</label>
+              <select id="campanha_whatsapp_numero">
                 <option value="">Padrão (número principal)</option>
               </select>
-              <small style="display:block;opacity:.72;margin-top:7px;">Escolha um número conectado com bot ativo. A seleção vale apenas para este anúncio, não altera campanhas já publicadas.</small>
+              <div class="cc-ajuda">Escolha um número conectado com bot ativo. Vale só para este anúncio; não altera campanhas já publicadas.</div>
             </div>
             <div id="destino_whatsapp_aviso" class="channel-picker-status alerta" style="display:none;">
               Conecte o WhatsApp da plataforma (aba Whatsapp Bot) antes de publicar uma campanha com esse destino.
@@ -19440,8 +19434,8 @@ body.tema-claro #card-campanhas .campanha-card:hover {
               <button
                 type="button"
                 id="btn_criar_rascunho_destino"
+                class="cc-btn cc-btn--mini"
                 onclick="criarRascunhoEditavelParaTrocarDestino()"
-                style="margin-top:8px;padding:8px 12px;border:1px solid #f59e0b;border-radius:8px;background:rgba(245,158,11,.12);color:#fde68a;font-weight:700;cursor:pointer;"
               >Criar rascunho editável</button>
             </div>
           </section>
@@ -19449,32 +19443,32 @@ body.tema-claro #card-campanhas .campanha-card:hover {
           <div class="advanced-full" data-plat-only="facebook,instagram" data-destino-only="site,site_formulario" style="display:none;">
             <label>Endereço do site <button type="button" class="info-icone" onclick="mostrarInfoCampo('Informe o link completo, começando com https://. Em &quot;Formulário + botão para o seu site&quot;, é para onde o botão do final do formulário leva; em &quot;Direto para o site&quot;, é a página aberta ao tocar no anúncio.', event)">i</button></label>
             <input type="url" id="adv_link" placeholder="https://seusite.com.br" autocomplete="url">
-            <small style="display:block;margin-top:5px;opacity:.65;">Use uma página que funcione bem no celular.</small>
+            <div class="cc-ajuda">Use uma página que funcione bem no celular.</div>
           </div>
         </details>
 
         <!-- ═══ SEÇÃO 2: CONTEÚDO DO ANÚNCIO ═══ -->
         <details class="advanced-campaign" id="bloco_imagens_texto" open>
-          <summary>🖼️ Imagens e texto</summary>
+          <summary>Imagens e texto</summary>
 
           <div class="advanced-grid">
             <div class="advanced-full">
-              <div id="tiktok_formato_criativo_bloco" data-plat-only="tiktok" style="display:none;margin-bottom:14px;padding:12px;border:1px solid rgba(34,197,94,.35);border-radius:10px;background:rgba(34,197,94,.07);">
-                <label style="font-weight:700;">Formato do criativo no TikTok <button type="button" class="info-icone" onclick="mostrarInfoCampo('O TikTok publica um formato por anúncio. Escolha vídeo único ou imagem única. Imagem e vídeo não são misturados no mesmo anúncio.', event)">i</button></label>
-                <div class="advanced-checks" style="margin-top:8px;">
+              <div id="tiktok_formato_criativo_bloco" class="cc-subbloco" data-plat-only="tiktok" style="display:none;">
+                <label>Formato do criativo no TikTok <button type="button" class="info-icone" onclick="mostrarInfoCampo('O TikTok publica um formato por anúncio. Escolha vídeo único ou imagem única. Imagem e vídeo não são misturados no mesmo anúncio.', event)">i</button></label>
+                <div class="advanced-checks">
                   <label id="tiktok_formato_video_label">
                     <input type="radio" name="campanha_tiktok_formato" value="video" checked onchange="aplicarFormatoCriativoTikTok()">
-                    🎬 Vídeo único
+                    Vídeo único
                   </label>
                   <label id="tiktok_formato_imagem_label">
                     <input type="radio" name="campanha_tiktok_formato" value="imagem" onchange="aplicarFormatoCriativoTikTok()">
-                    🖼️ Imagem única
+                    Imagem única
                   </label>
                 </div>
-                <p style="font-size:11px;opacity:.72;margin:7px 0 0;">O carrossel do TikTok exige de 2 a 35 imagens e música obrigatória. Para evitar uma publicação incompleta, esta tela oferece somente os formatos que consegue montar e validar por inteiro. Se houver várias imagens reaproveitadas de outra plataforma, a imagem 1 será usada.</p>
+                <p class="cc-ajuda">O carrossel do TikTok exige de 2 a 35 imagens e música obrigatória. Para evitar uma publicação incompleta, esta tela oferece somente os formatos que consegue montar e validar por inteiro. Se houver várias imagens reaproveitadas de outra plataforma, a imagem 1 será usada.</p>
               </div>
 
-              <label id="imagens_anuncio_label">Imagens do anúncio <span id="limite_imagens_anuncio" style="font-weight:400;font-size:12px;opacity:.7">(máx. 10)</span></label>
+              <label id="imagens_anuncio_label">Imagens do anúncio <span id="limite_imagens_anuncio" class="cc-opcional">(máx. 10)</span></label>
               <div id="imagens-container" class="imagens-lista"></div>
               <input type="file" id="input-multiplas-imagens" accept="image/*" multiple style="display:none">
               <button
@@ -19487,23 +19481,23 @@ body.tema-claro #card-campanhas .campanha-card:hover {
                 id="btn-gerar-banner-campanha"
                 class="btn-gerar-banner-ia"
                 onclick="abrirModalGerarBanner()"
-              >✨ Gerar/Editar Criativo</button>
-              <p id="imagens_anuncio_ordem_info" style="font-size:11px;opacity:.55;margin:4px 0 0">Selecione várias imagens de uma vez e use ▲ ▼ para definir a ordem. Nos formatos que aceitam carrossel, a imagem <strong>1</strong> aparece primeiro.</p>
-              <p data-plat-only="google" data-google-tipo-only="search" style="font-size:11px;opacity:.55;margin:6px 0 0">
-                ℹ️ No Google Ads (Pesquisa), títulos e descrições formam o anúncio. As imagens são
+              >Gerar/Editar criativo</button>
+              <p id="imagens_anuncio_ordem_info" class="cc-ajuda">Selecione várias imagens de uma vez e use ▲ ▼ para definir a ordem. Nos formatos que aceitam carrossel, a imagem <strong>1</strong> aparece primeiro.</p>
+              <p data-plat-only="google" data-google-tipo-only="search" class="cc-ajuda">
+                No Google Ads (Pesquisa), títulos e descrições formam o anúncio. As imagens são
                 opcionais e entram como recursos visuais complementares quando a conta for elegível;
                 o Google decide quando exibi-las.
               </p>
-              <p data-plat-only="google" data-google-tipo-only="display" style="font-size:11px;opacity:.55;margin:6px 0 0;display:none;">
-                ℹ️ No Google Ads (Display), selecione de <strong>1 a 7 imagens</strong>. Cada imagem é
+              <p data-plat-only="google" data-google-tipo-only="display" class="cc-ajuda" style="display:none;">
+                No Google Ads (Display), selecione de <strong>1 a 7 imagens</strong>. Cada imagem é
                 recortada automaticamente nos formatos paisagem e quadrado. Você também pode adicionar
                 um vídeo; o Google alternará imagens e vídeo conforme a oportunidade de exibição.
               </p>
-              <p id="google_midia_edicao_info" style="display:none;font-size:11px;color:#fcd34d;margin:6px 0 0;">
+              <p id="google_midia_edicao_info" class="cc-ajuda cc-ajuda--alerta" style="display:none;">
                 A mídia da campanha Google publicada será preservada. Para trocar imagens ou vídeo, duplique a campanha e publique um novo criativo.
               </p>
 
-              <label id="video_anuncio_label" style="margin-top:14px;">Vídeo do anúncio <span style="font-weight:400;font-size:12px;opacity:.7">(opcional)</span></label>
+              <label id="video_anuncio_label">Vídeo do anúncio <span class="cc-opcional">(opcional)</span></label>
               <div class="video-anuncio-card" id="video_anuncio_card">
                 <div class="video-anuncio-preview">
                   <span id="video_anuncio_placeholder">🎬</span>
@@ -19521,28 +19515,28 @@ body.tema-claro #card-campanhas .campanha-card:hover {
                 </div>
               </div>
 
-              <div id="video_posicao_carrossel_bloco" style="display:none;margin-top:8px;">
-                <label style="font-size:12px;">Posição do vídeo no carrossel</label>
-                <select id="video_posicao_carrossel_select" style="width:100%;"></select>
+              <div id="video_posicao_carrossel_bloco" class="cc-subcampo" style="display:none;">
+                <label>Posição do vídeo no carrossel</label>
+                <select id="video_posicao_carrossel_select"></select>
               </div>
 
-              <p id="google_video_display_info" style="display:none;font-size:11px;color:#93c5fd;margin:7px 0 0;">
-                🎬 O arquivo será enviado como vídeo não listado (fora das buscas públicas) para um canal
+              <p id="google_video_display_info" class="cc-ajuda" style="display:none;">
+                O arquivo será enviado como vídeo não listado (fora das buscas públicas) para um canal
                 gerenciado pelo Google e vinculado ao anúncio de Display. A imagem continua obrigatória nesse formato.
               </p>
 
-              <div id="instagram_escolha_midia_bloco" style="display:none;margin-top:10px;padding:10px 12px;background:rgba(255,255,255,0.04);border-radius:8px;">
-                <label style="font-size:12px;font-weight:600;">📌 No Instagram, use:</label>
-                <div style="display:flex;gap:16px;margin-top:6px;">
-                  <label style="font-size:12.5px;font-weight:400;display:flex;align-items:center;gap:5px;">
+              <div id="instagram_escolha_midia_bloco" class="cc-subbloco" style="display:none;">
+                <label>No Instagram, use:</label>
+                <div class="advanced-checks">
+                  <label>
                     <input type="radio" name="escolha_midia_instagram" value="video" checked> Vídeo
                   </label>
-                  <label style="font-size:12.5px;font-weight:400;display:flex;align-items:center;gap:5px;">
+                  <label>
                     <input type="radio" name="escolha_midia_instagram" value="imagens"> Imagens (carrossel)
                   </label>
                 </div>
-                <p style="font-size:11px;opacity:.6;margin:6px 0 0;">A Meta não aceita vídeo e imagens juntos no mesmo carrossel para o Instagram — no Facebook, os dois entram juntos, na ordem definida acima. A escolha acima vale pras duas redes juntas nesta campanha.</p>
-                <p style="font-size:11px;opacity:.6;margin:6px 0 0;">💡 Pra ter controle total do criativo em cada rede (ex: carrossel completo no Facebook e vídeo só no Instagram), crie campanhas separadas — uma só-Facebook, uma só-Instagram — do mesmo jeito que já funciona hoje pra Google/TikTok.</p>
+                <p class="cc-ajuda">A Meta não aceita vídeo e imagens juntos no mesmo carrossel para o Instagram — no Facebook, os dois entram juntos, na ordem definida acima. A escolha acima vale pras duas redes juntas nesta campanha.</p>
+                <p class="cc-ajuda">Para ter controle total do criativo em cada rede (ex: carrossel completo no Facebook e vídeo só no Instagram), crie campanhas separadas — uma só-Facebook, uma só-Instagram — do mesmo jeito que já funciona hoje pra Google/TikTok.</p>
               </div>
             </div>
 
@@ -19567,7 +19561,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
 
         <!-- ═══ SEÇÃO 3: PÚBLICO E ORÇAMENTO ═══ -->
         <details class="advanced-campaign" id="bloco_publico_orcamento" open>
-          <summary>👥 Público e orçamento</summary>
+          <summary>Público e orçamento</summary>
 
           <div id="bloco_orcamento" style="margin-top:12px;">
             <label>Orçamento diário (R$) <span id="orcamento_plataforma_label"></span> <button type="button" class="info-icone" onclick="mostrarInfoCampo('Quanto você quer investir por dia nesta campanha. A plataforma de anúncios selecionada usará esse orçamento para veicular o anúncio conforme o objetivo e as configurações definidos.', event)">i</button></label>
@@ -19578,7 +19572,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
               min="15"
               oninput="limparValidacaoCampanha(); validarOrcamentoRealtime(this)"
             >
-            <div id="orcamento_aviso_rt" style="display:none;margin-top:6px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600;"></div>
+            <div id="orcamento_aviso_rt" class="cc-aviso cc-aviso--alerta" style="display:none;"></div>
             <p id="meta-orcamento-criacao-ajuda" hidden class="meta-edicao-orcamento-nota">
               Meta Ads: com orçamento por conjunto (ABO), este valor será usado no primeiro conjunto.
               Após publicar, volte em Editar campanha para criar mais conjuntos e distribuir o orçamento neste mesmo campo.
@@ -19714,9 +19708,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
         </details>
 
         <details class="advanced-campaign" id="bloco_agendamento_custo" open data-plat-only="facebook,instagram,tiktok,google">
-          <summary>
-            📅 Agendamento e custo
-          </summary>
+          <summary>Agendamento e custo</summary>
 
           <div class="advanced-grid">
             <p class="simple-advanced-note">
@@ -19746,7 +19738,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
                 oninput="limparValidacaoControleCusto()"
                 placeholder="Deixe vazio para automático"
               >
-              <small id="adv_bid_hint" style="color:#64748b;font-size:12px;margin-top:4px;display:block;">
+              <small id="adv_bid_hint" class="cc-ajuda">
                 Selecione uma estratégia de controle ao lado para habilitar este campo.
               </small>
             </div>
@@ -19760,7 +19752,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
                   Ativar CBO — Meta distribui o orçamento automaticamente entre os conjuntos de anúncios
                 </label>
               </div>
-              <small style="display:block;margin-top:6px;color:#94a3b8;font-size:12px;line-height:1.4;">
+              <small class="cc-ajuda">
                 Ligado por padrão. O orçamento configurado acima será gerenciado pela campanha, e não por cada conjunto de anúncios individualmente.
               </small>
             </div>
@@ -19785,17 +19777,17 @@ body.tema-claro #card-campanhas .campanha-card:hover {
               <input type="hidden" id="adv_inicio">
               <button type="button" class="cal-picker-btn" id="adv_inicio_btn" onclick="abrirCalendario('inicio')">
                 <span id="adv_inicio_label">Selecionar data e hora</span>
-                <span class="cal-picker-icon">📅</span>
+                <span class="cal-picker-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
               </button>
             </div>
 
             <!-- DATA DE TÉRMINO -->
             <div data-plat-only="facebook,instagram,tiktok,google">
-              <label>Data de término <small style="color:#64748b;">(opcional)</small></label>
+              <label>Data de término <span class="cc-opcional">(opcional)</span></label>
               <input type="hidden" id="adv_fim">
               <button type="button" class="cal-picker-btn" id="adv_fim_btn" onclick="abrirCalendario('fim')">
                 <span id="adv_fim_label">Selecionar data e hora</span>
-                <span class="cal-picker-icon">📅</span>
+                <span class="cal-picker-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
               </button>
             </div>
 
@@ -19821,9 +19813,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
 
         <details class="advanced-campaign" id="bloco_segmentacao_adicional" data-plat-only="facebook,instagram">
 
-          <summary>
-            🎯 Segmentação adicional
-          </summary>
+          <summary>Segmentação adicional</summary>
 
           <div class="advanced-grid">
 
@@ -19843,7 +19833,8 @@ body.tema-claro #card-campanhas .campanha-card:hover {
               </select>
               <small
                 id="adv_categoria_especial_aviso"
-                style="display:none;color:#fbbf24;font-size:12px;margin-top:6px;"
+                class="cc-ajuda cc-ajuda--alerta"
+                style="display:none;"
               >
                 Para Moradia, Crédito ou Emprego, a Meta não permite segmentar por idade ou gênero. Esses campos serão ignorados no envio.
               </small>
@@ -19912,7 +19903,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
                   Usar Público Advantage+ da Meta (recomendado)
                 </label>
               </div>
-              <small style="display:block;margin-top:6px;color:#94a3b8;font-size:12px;line-height:1.4;">
+              <small class="cc-ajuda">
                 Ligado por padrão para ajudar a Meta a encontrar pessoas com maior chance de virar lead dentro do orçamento definido.
               </small>
             </div>
@@ -19921,13 +19912,13 @@ body.tema-claro #card-campanhas .campanha-card:hover {
             <div class="advanced-full">
               <label>Públicos personalizados e Lookalike <button type="button" class="info-icone" onclick="mostrarInfoCampo('Públicos personalizados usam a sua lista de leads (email e telefone) para segmentar pessoas que já te conhecem ou são parecidas com seus leads. Há dois tipos: (1) Público de leads — exibe o anúncio para quem já está na sua base, útil para remarketing ou reengajamento; (2) Lookalike (semelhante) — a Meta encontra novas pessoas com perfil parecido com seus leads existentes. Quanto menor o percentual (1–3%), mais similar ao seu público; quanto maior (5–10%), mais amplo e com mais alcance.', event)">i</button></label>
               <div id="adv_publicos_lista" style="margin-bottom:8px;"></div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <div class="cc-acoes">
                 <button type="button" class="btn-secundario" onclick="abrirPainelPublicos()" id="btn_gerenciar_publicos">
                   Gerenciar públicos
                 </button>
               </div>
               <div id="adv_publicos_selecionados_chips" class="geo-chips" style="margin-top:8px;"></div>
-              <small style="display:block;margin-top:6px;color:#94a3b8;font-size:12px;line-height:1.4;">
+              <small class="cc-ajuda">
                 Necessário ter pelo menos 100 leads com email ou telefone cadastrados para criar um público personalizado.
               </small>
             </div>
@@ -19938,9 +19929,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
 
         <details class="advanced-campaign" id="bloco_titulo_formulario">
 
-          <summary>
-            📝 Título, perguntas e formulário
-          </summary>
+          <summary>Título, perguntas e formulário</summary>
 
           <div class="advanced-grid">
 
@@ -19988,7 +19977,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
             <div class="advanced-full" data-plat-only="facebook,instagram,google,linkedin" data-destino-only="lead_ads" data-google-destino-only="lead_ads">
               <label>URL da política de privacidade <button type="button" class="info-icone" onclick="mostrarInfoCampo('Endereço público da política de privacidade da sua empresa. É obrigatório ao criar um formulário novo na Meta ou no Google e precisa ser uma página real do seu site.', event)">i</button></label>
               <input type="url" id="adv_privacidade_url" placeholder="https://seusite.com.br/politica-de-privacidade" autocomplete="url">
-              <small style="display:block;margin-top:5px;opacity:.65;">Obrigatória ao criar um formulário novo. Não use a página do Google nem um endereço inventado.</small>
+              <div class="cc-ajuda">Obrigatória ao criar um formulário novo. Não use a página do Google nem um endereço inventado.</div>
             </div>
 
             <div class="advanced-full" data-plat-only="facebook,instagram" data-destino-only="lead_ads">
@@ -20062,7 +20051,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
                 O tipo de destino não pode ser trocado depois que a campanha é publicada. Para usar outro destino, publique uma nova campanha.
               </div>
               <div id="tiktok_fluxo_aviso" class="channel-picker-status" style="display:none;"></div>
-              <p style="font-size:11px;opacity:.65;margin:8px 0 0;">
+              <p class="cc-ajuda">
                 No WhatsApp, o TikTok usa o número Business API conectado e abre a conversa com a mensagem inicial padrão. A campanha funciona por cliques, sem exigir uma integração adicional de Mensagens.
               </p>
             </section>
@@ -20070,7 +20059,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
             <div class="advanced-full" data-plat-only="tiktok" data-tiktok-destino-only="site" style="display:none;">
               <label>Endereço do site (TikTok) <button type="button" class="info-icone" onclick="mostrarInfoCampo('Informe o link completo, começando com https://, para onde a pessoa será direcionada ao tocar no anúncio.', event)">i</button></label>
               <input type="url" id="campanha_tiktok_url" placeholder="https://seusite.com.br" autocomplete="url">
-              <small style="display:block;margin-top:5px;opacity:.65;">Use uma página que funcione bem no celular e, de preferência, tenha seu formulário de contato.</small>
+              <div class="cc-ajuda">Use uma página que funcione bem no celular e, de preferência, tenha seu formulário de contato.</div>
             </div>
 
             <div class="advanced-subsection" data-plat-only="tiktok" data-tiktok-destino-only="lead_ads" style="display:none;">
@@ -20158,11 +20147,11 @@ body.tema-claro #card-campanhas .campanha-card:hover {
               </div>
               <div id="destino_google_leadform_aviso" class="channel-picker-status alerta" style="display:none;" role="status" aria-live="polite">
                 <div id="destino_google_leadform_status">Verificando a conta e os Termos de Serviço de Lead Form...</div>
-                <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;">
-                  <button type="button" id="btn_verificar_google_leadform" onclick="verificarElegibilidadeLeadFormGoogle(true)" style="padding:6px 10px;border:1px solid currentColor;border-radius:7px;background:transparent;color:inherit;cursor:pointer;font-weight:700;">
+                <div class="cc-acoes">
+                  <button type="button" id="btn_verificar_google_leadform" class="cc-btn cc-btn--mini" onclick="verificarElegibilidadeLeadFormGoogle(true)">
                     Verificar novamente
                   </button>
-                  <button type="button" onclick="abrirPassoGoogleLeadFormTermos()" style="padding:6px 10px;border:1px solid currentColor;border-radius:7px;background:transparent;color:inherit;cursor:pointer;font-weight:700;">
+                  <button type="button" class="cc-btn cc-btn--mini" onclick="abrirPassoGoogleLeadFormTermos()">
                     Onde aceitar os termos
                   </button>
                 </div>
@@ -20173,7 +20162,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
               <div id="destino_google_whatsapp_info" class="channel-picker-status alerta" style="display:none;">
                 Verificando o WhatsApp e a liberação da conta no Google Ads...
               </div>
-              <p style="font-size:11px;opacity:.65;margin:8px 0 0;">
+              <p class="cc-ajuda">
                 Formulário de leads e WhatsApp acompanham anúncios de <strong>Pesquisa</strong>, conforme a elegibilidade da conta. Em Display, o clique abre o endereço do site.
               </p>
               <div id="config_google_bloqueada_aviso" class="channel-picker-status alerta" style="display:none;margin-top:8px;">
@@ -20221,12 +20210,12 @@ body.tema-claro #card-campanhas .campanha-card:hover {
             <div class="advanced-full" data-plat-only="google" data-google-tipo-only="search" style="display:none;">
               <label>Palavras-chave (Google) <button type="button" class="info-icone" onclick="mostrarInfoCampo('Termos que a pessoa digita no Google para o anúncio aparecer. Uma por linha. Se deixar em branco, a plataforma usa os títulos do anúncio como palavras-chave — o que costuma gerar poucas ou nenhuma exibição, pois títulos são frases publicitárias, não termos de busca reais.', event)">i</button></label>
               <textarea id="campanha_google_palavras_chave" rows="4" placeholder="Uma palavra-chave por linha, ex:&#10;crm para corretores&#10;plataforma de leads&#10;automação de whatsapp para vendas"></textarea>
-              <small style="display:block;margin-top:5px;opacity:.65;">Opcional, mas recomendado: até 20 termos, um por linha. Pense em como um cliente pesquisaria no Google — não use frases do anúncio. Para controlar a correspondência, use [termo] para exata e "termo" para de frase; sem marcação é ampla.</small>
+              <small class="cc-ajuda">Opcional, mas recomendado: até 20 termos, um por linha. Pense em como um cliente pesquisaria no Google — não use frases do anúncio. Para controlar a correspondência, use [termo] para exata e "termo" para de frase; sem marcação é ampla.</small>
             </div>
             <div class="advanced-full" data-plat-only="google" style="display:none;">
               <label>Página aberta ao clicar no título do anúncio <button type="button" class="info-icone" onclick="mostrarInfoCampo('O Google exige uma página de destino no anúncio de Pesquisa. O clique no título ou no texto abre esta página; quando o destino for WhatsApp, somente o botão de mensagem abre a conversa.', event)">i</button></label>
               <input type="url" id="campanha_google_url" placeholder="https://seusite.com.br" autocomplete="url">
-              <small id="campanha_google_url_ajuda" style="display:block;margin-top:5px;opacity:.65;">Obrigatória: esta página será aberta quando a pessoa clicar no título ou no texto do anúncio.</small>
+              <small id="campanha_google_url_ajuda" class="cc-ajuda">Obrigatória: esta página será aberta quando a pessoa clicar no título ou no texto do anúncio.</small>
             </div>
 
             <div id="bloco_formulario_google" data-plat-only="google" data-google-destino-only="lead_ads" style="display:none;">
@@ -20256,29 +20245,30 @@ body.tema-claro #card-campanhas .campanha-card:hover {
               </div>
               <label>Mensagem inicial do WhatsApp <button type="button" class="info-icone" onclick="mostrarInfoCampo('É a mensagem que aparecerá pronta quando a pessoa tocar no botão de WhatsApp do anúncio. Ela poderá editar antes de enviar.', event)">i</button></label>
               <textarea id="campanha_google_whatsapp_mensagem" maxlength="200" placeholder="Olá! Gostaria de receber mais informações.">Olá! Gostaria de receber mais informações.</textarea>
-              <small style="display:block;margin-top:5px;opacity:.65;">O Google vinculará o anúncio ao mesmo número conectado na aba WhatsApp Bot.</small>
+              <div class="cc-ajuda">O Google vinculará o anúncio ao mesmo número conectado na aba WhatsApp Bot.</div>
             </div>
 
           </div>
 
         </details>
   
-        <!-- 🚀 BOTÃO -->
-        <button
-          id="btn_publicar_campanha"
-          onclick="criarCampanhaCompleta()"
-        >
-          🚀 Criar campanha
-        </button>
-
-        <div id="publicar_progresso" style="display:none;margin-top:14px;">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-            <span id="publicar_progresso_label" style="font-size:13px;color:#94a3b8;flex:1;">Iniciando...</span>
-            <span id="publicar_progresso_pct" style="font-size:13px;font-weight:700;color:#6366f1;min-width:36px;text-align:right;">0%</span>
+        <!-- Rodapé: ação principal -->
+        <div class="cc-rodape">
+          <div id="publicar_progresso" class="cc-progresso" style="display:none;">
+            <div class="cc-progresso-topo">
+              <span id="publicar_progresso_label">Iniciando...</span>
+              <span id="publicar_progresso_pct">0%</span>
+            </div>
+            <div class="cc-progresso-trilho">
+              <div id="publicar_progresso_bar" style="width:0%;"></div>
+            </div>
           </div>
-          <div style="height:6px;background:#1e293b;border-radius:99px;overflow:hidden;">
-            <div id="publicar_progresso_bar" style="height:100%;width:0%;background:linear-gradient(90deg,#6366f1,#a855f7);border-radius:99px;transition:width 0.4s ease;"></div>
-          </div>
+          <button
+            id="btn_publicar_campanha"
+            onclick="criarCampanhaCompleta()"
+          >
+            Criar campanha
+          </button>
         </div>
       </div>
 
@@ -31229,6 +31219,9 @@ function aplicarRedesCampanha() {
 
   ordenarBlocosFormularioCampanha(redeAtivaColorida);
 
+  const destacarCamposDaAba = Boolean(corAtivaAgora) &&
+    (emEdicao ? todasAbasEdicao.length >= 2 : platsComAbaMarcadas.length >= 2);
+
   document.querySelectorAll("[data-plat-only]").forEach(el => {
     const redes = el.dataset.platOnly.split(",");
     const mostrarPorPlataforma = redes.some(r => redesSelecionadasCampanha.has(r));
@@ -31252,16 +31245,12 @@ function aplicarRedesCampanha() {
 
     // Borda/fundo na cor da própria plataforma — deixa visualmente óbvio em
     // qual plataforma o campo pertence no momento.
-    const corPlataforma = (visivel && corAtivaAgora && redes.includes(redeAtivaColorida)) ? corAtivaAgora : null;
-    if (corPlataforma) {
-      el.style.borderLeft = `3px solid ${corPlataforma}`;
-      el.style.paddingLeft = "10px";
-      el.style.background = `${corPlataforma}14`;
-    } else {
-      el.style.borderLeft = "";
-      el.style.paddingLeft = "";
-      el.style.background = "";
-    }
+    // Só faz sentido com 2+ abas: com uma rede só, tudo pertence a ela.
+    // Visual em campanha-criar-ui.css (.cc-campo-plat).
+    const corPlataforma = (visivel && destacarCamposDaAba && redes.includes(redeAtivaColorida)) ? corAtivaAgora : null;
+    el.classList.toggle("cc-campo-plat", Boolean(corPlataforma));
+    if (corPlataforma) el.style.setProperty("--cc-plat-cor", corPlataforma);
+    else el.style.removeProperty("--cc-plat-cor");
   });
 
   // O painel de localização do LinkedIn só é salvo em /linkedin/adgroup, na
@@ -31287,15 +31276,9 @@ function aplicarRedesCampanha() {
     const bloco = document.getElementById(blocoId);
     const summary = bloco?.querySelector(":scope > summary");
     if (!summary) return;
-    if (corAtivaAgora) {
-      summary.style.borderLeft = `4px solid ${corAtivaAgora}`;
-      summary.style.paddingLeft = "10px";
-      summary.style.background = `${corAtivaAgora}1f`;
-    } else {
-      summary.style.borderLeft = "";
-      summary.style.paddingLeft = "";
-      summary.style.background = "";
-    }
+    summary.classList.toggle("cc-secao-plat", destacarCamposDaAba);
+    if (destacarCamposDaAba) summary.style.setProperty("--cc-plat-cor", corAtivaAgora);
+    else summary.style.removeProperty("--cc-plat-cor");
   });
 
   // Na criação, a própria aba já define a rede. Os checkboxes antigos permanecem
@@ -31916,10 +31899,12 @@ function renderizarAbasCampanha(platsComAba) {
     <button
       type="button"
       class="campanha-drawer-aba${p === abaAtivaCampanha ? " ativa" : ""}"
-      style="${estiloAbaPlataforma(p, p === abaAtivaCampanha)}"
+      style="--cc-plat-cor:${CORES_PLATAFORMA_ABA[p] || "#6366f1"};${estiloAbaPlataforma(p, p === abaAtivaCampanha)}"
       onclick="selecionarAbaCampanha('${p}')"
     >${platBadge(p)}</button>
-  `).join("");
+  `).join("") + (platsComAba.length >= 2
+    ? `<div class="cc-abas-legenda">Cada aba é uma campanha. Campos com a barra colorida valem só para a rede da aba; os demais são compartilhados.</div>`
+    : "");
 }
 
 const REDES_META_COM_FORMULARIO_PROPRIO = ["facebook", "instagram"];
@@ -38925,9 +38910,9 @@ function fecharEdicaoCampanha() {
     });
 
     restaurarBloco("ia_criador_campanha_box");
-    document.getElementById("ia_criador_titulo").textContent = "IA Ouro - Criador de anuncio";
+    document.getElementById("ia_criador_titulo").textContent = "IA Ouro - Criador de anúncio";
     document.getElementById("ia_criador_descricao").textContent =
-      "Gere 3 opcoes de titulo, texto, descricao, perguntas e interesses com IA. Clique em gerar novamente para criar novas variacoes.";
+      "Gere 3 opções de título, texto, descrição, perguntas e interesses com IA. Clique em gerar novamente para criar novas variações.";
     document.getElementById("ia_campanha_contexto").value = "";
     sugestoesCampanhaIAAtual = [];
     const boxIAEdicao = document.getElementById("ia_campanha_criador_resultado");
@@ -41047,17 +41032,9 @@ function validarOrcamentoRealtime(input) {
   }
 
   aviso.style.display = "block";
-  if (nivelPior === "erro") {
-    aviso.style.background = "rgba(239,68,68,0.15)";
-    aviso.style.border = "1px solid rgba(239,68,68,0.4)";
-    aviso.style.color = "#fca5a5";
-    aviso.innerHTML = mensagens.map(m => `⚠️ ${escaparHtml(m)}`).join("<br>");
-  } else {
-    aviso.style.background = "rgba(245,158,11,0.12)";
-    aviso.style.border = "1px solid rgba(245,158,11,0.35)";
-    aviso.style.color = "#fcd34d";
-    aviso.innerHTML = mensagens.map(m => `💡 ${escaparHtml(m)}`).join("<br>");
-  }
+  // Cores em campanha-criar-ui.css (.cc-aviso--erro / .cc-aviso--alerta)
+  aviso.className = nivelPior === "erro" ? "cc-aviso cc-aviso--erro" : "cc-aviso cc-aviso--alerta";
+  aviso.innerHTML = mensagens.map(m => escaparHtml(m)).join("<br>");
 }
 
 function limparValidacaoCampanha() {

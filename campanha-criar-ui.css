@@ -492,6 +492,11 @@
   cursor: pointer;
 }
 :is(#card-criar-campanha, #editar_campanha_campos) .info-icone:hover { border-color: var(--cc-link) !important; color: var(--cc-link) !important; }
+/* O "i" tem 17 px; a área de clique tem 27 px. */
+:is(#card-criar-campanha, #editar_campanha_campos) .info-icone,
+#ia_criador_campanha_box .info-icone { position: relative; }
+:is(#card-criar-campanha, #editar_campanha_campos) .info-icone::after,
+#ia_criador_campanha_box .info-icone::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
 
 /* ── Campos ── */
 :is(#card-criar-campanha, #editar_campanha_campos) input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
@@ -906,6 +911,22 @@ body.tema-claro .integ-modal-box:has(#card-criar-campanha) .integ-modal-header {
 body.tema-claro .integ-modal-box:has(#card-criar-campanha) .integ-modal-header span { color: #0f172a; }
 body.tema-claro .integ-modal-box:has(#card-criar-campanha) .integ-modal-fechar { color: #64748b; }
 body.tema-claro .integ-modal-box:has(#card-criar-campanha) .integ-modal-fechar:hover { color: #0f172a; }
+
+/* Editar campanha: a caixa .pagamento-modal-content é escura (#131c2e) em
+   todos os temas; no tema claro o título ficava escuro sobre escuro. */
+body.tema-claro #campanhaEditarModal .pagamento-modal-content {
+  background: #f6f8fb;
+  border-color: #dfe6ef;
+  color: #0f172a;
+  box-shadow: 0 24px 64px rgba(15,23,42,0.22);
+}
+body.tema-claro #campanhaEditarModal .pagamento-modal-header h3 { color: #0f172a; }
+body.tema-claro #campanhaEditarModal .pagamento-modal-text,
+body.tema-claro #campanhaEditarModal .pagamento-modal-text p { color: #475569; }
+
+/* "— Google Ads" ao lado do orçamento: a cor da rede (laranja/ciano) some no
+   fundo branco; escurece mantendo o tom. */
+body.tema-claro #orcamento_plataforma_label { display: inline-block; filter: brightness(0.5); }
 
 body.tema-claro :is(#card-criar-campanha, #editar_campanha_campos),
 body.tema-claro #ia_criador_campanha_box,

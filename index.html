@@ -17832,7 +17832,7 @@ body.tema-claro #card-campanhas .campanha-card:hover {
 <link rel="stylesheet" href="leads-whatsapp-receptor-ui.css?v=20261014-numero-receptor1">
 <link rel="stylesheet" href="google-perfil.css">
 <link rel="stylesheet" href="meta-detalhes-ui.css?v=20261209">
-<link rel="stylesheet" href="campanha-criar-ui.css?v=20261210">
+<link rel="stylesheet" href="campanha-criar-ui.css?v=20261210b">
 </head>
 
 <body>
@@ -31220,7 +31220,7 @@ function aplicarRedesCampanha() {
   ordenarBlocosFormularioCampanha(redeAtivaColorida);
 
   const destacarCamposDaAba = Boolean(corAtivaAgora) &&
-    (emEdicao ? todasAbasEdicao.length >= 2 : platsComAbaMarcadas.length >= 2);
+    (emEdicao ? new Set(todasAbasEdicao).size >= 2 : platsComAbaMarcadas.length >= 2);
 
   document.querySelectorAll("[data-plat-only]").forEach(el => {
     const redes = el.dataset.platOnly.split(",");

@@ -1,0 +1,452 @@
+/* =====================================================================
+   Modais no tema claro (2026-12-10)
+
+   O tema claro global troca títulos, parágrafos e campos para texto
+   escuro (com !important), mas a caixa destes modais continuava escura:
+   título e texto sumiam. Aqui cada caixa fica clara, com a mesma paleta
+   do Criar/Editar campanha (campanha-criar-ui.css).
+
+   Tudo é prefixado por body.tema-claro: o tema escuro não muda.
+   Exceção no fim do arquivo: o "✕" do modal de KPI do admin, que nos
+   dois temas herdava o botão roxo de 140 px do .card.
+
+   !important só onde a regra de origem também usa, ou onde o estilo
+   está inline no HTML/JS.
+   ===================================================================== */
+
+body.tema-claro {
+  --mtc-fundo: #ffffff;
+  --mtc-fundo-suave: #f6f8fb;
+  --mtc-fundo-hover: #eef2f6;
+  --mtc-borda: #dfe6ef;
+  --mtc-borda-forte: #cbd5e1;
+  --mtc-texto: #0f172a;
+  --mtc-texto-2: #334155;
+  --mtc-suave: #475569;
+  --mtc-sutil: #64748b;
+  --mtc-link: #1d4ed8;
+  --mtc-roxo: #6d28d9;
+  --mtc-sombra: 0 24px 64px rgba(15, 23, 42, 0.22);
+  --mtc-veu: rgba(15, 23, 42, 0.45);
+  --mtc-ok-fundo: #ecfdf3;  --mtc-ok-borda: #a7f3d0;  --mtc-ok-texto: #166534;
+  --mtc-alerta-fundo: #fffbeb; --mtc-alerta-borda: #fde68a; --mtc-alerta-texto: #92400e;
+  --mtc-erro-fundo: #fef2f2; --mtc-erro-borda: #fecaca; --mtc-erro-texto: #991b1b;
+  --mtc-info-fundo: #eff6ff; --mtc-info-borda: #bfdbfe; --mtc-info-texto: #1e40af;
+}
+
+/* ---------- Véu atrás do modal: mais leve no tema claro ---------- */
+body.tema-claro :is(.pagamento-modal-overlay, .integ-modal-overlay, .admin-kpi-modal,
+  .gt-modal, .vc-modal, .modal-banner-ia-overlay, .assistente-contas-overlay) {
+  background: var(--mtc-veu);
+}
+body.tema-claro :is(#modal_publicos, #modal_nichos_usuario, #modal_duplicar_campanha,
+  #modal-perfil-usuario, #modal_calendario) {
+  background: var(--mtc-veu) !important;
+}
+
+/* ---------- Caixa do modal ---------- */
+body.tema-claro :is(.pagamento-modal-content, .integ-modal-box, .admin-kpi-modal-box,
+  .gt-modal .gt-modal-box, .vc-modal .vc-modal-box, .modal-banner-ia-content) {
+  background: var(--mtc-fundo);
+  border-color: var(--mtc-borda);
+  color: var(--mtc-texto);
+  box-shadow: var(--mtc-sombra);
+}
+/* Estilo inline (HTML/JS) */
+body.tema-claro :is(#modal_publicos, #modal_nichos_usuario, #modal_duplicar_campanha, #modal-perfil-usuario) > div,
+body.tema-claro [role="dialog"][aria-labelledby="seletor_plataforma_titulo"] {
+  background: var(--mtc-fundo) !important;
+  border: 1px solid var(--mtc-borda) !important;
+  color: var(--mtc-texto) !important;
+  box-shadow: var(--mtc-sombra) !important;
+}
+
+/* =====================================================================
+   1. Modais com estilo inline: Públicos, Nichos do usuário, Duplicar
+      campanha, Meu perfil e o seletor "Em qual plataforma deseja…".
+   ===================================================================== */
+body.tema-claro :is(#modal_publicos, #modal_nichos_usuario, #modal_duplicar_campanha, #modal-perfil-usuario,
+  [aria-labelledby="seletor_plataforma_titulo"]) :is(
+  [style*="color:white"], [style*="color: white"], [style*="color:#fff;"], [style*="color:#f1f5f9"],
+  [style*="color:#f8fafc"], [style*="color:#e2e8f0"], [style*="color: #e2e8f0"]):not([style*="background:#"]):not([style*="background: #"]):not([style*="linear-gradient"]) {
+  color: var(--mtc-texto) !important;
+}
+body.tema-claro :is(#modal_publicos, #modal_nichos_usuario, #modal_duplicar_campanha, #modal-perfil-usuario,
+  [aria-labelledby="seletor_plataforma_titulo"]) :is(
+  [style*="color:#94a3b8"], [style*="color: #94a3b8"], [style*="color:#9ca3af"], [style*="color:#cbd5e1"]) {
+  color: var(--mtc-suave) !important;
+}
+body.tema-claro :is(#modal_publicos, #modal_nichos_usuario, #modal_duplicar_campanha, #modal-perfil-usuario,
+  [aria-labelledby="seletor_plataforma_titulo"]) [style*="color:#64748b"] {
+  color: var(--mtc-sutil) !important;
+}
+body.tema-claro :is(#modal_publicos, #modal_duplicar_campanha) [style*="color:#fbbf24"] { color: var(--mtc-alerta-texto) !important; }
+body.tema-claro [aria-labelledby="seletor_plataforma_titulo"] [style*="color:#818cf8"] { color: #4f46e5 !important; }
+
+/* Sub-blocos e linhas escuras dentro da caixa */
+body.tema-claro :is(#modal_publicos, #modal_nichos_usuario, #modal_duplicar_campanha, #modal-perfil-usuario,
+  [aria-labelledby="seletor_plataforma_titulo"]) :is(
+  [style*="background:#0f172a"], [style*="background:#111c31"], [style*="background:rgba(255,255,255,0.04)"],
+  [style*="background:rgba(255,255,255,0.05)"]) {
+  background: var(--mtc-fundo-suave) !important;
+  border: 1px solid var(--mtc-borda) !important;
+  color: var(--mtc-texto) !important;
+}
+/* Botões secundários e "fechar" escuros/transparentes */
+body.tema-claro :is(#modal_publicos, #modal_nichos_usuario, #modal_duplicar_campanha, #modal-perfil-usuario,
+  [aria-labelledby="seletor_plataforma_titulo"]) button:is(
+  [style*="background:#1e293b"], [style*="background:rgba(255,255,255,0.06)"],
+  [style*="background:transparent"], [style*="background:none"]) {
+  background: var(--mtc-fundo) !important;
+  border-color: var(--mtc-borda-forte) !important;
+  color: var(--mtc-texto-2) !important;
+}
+body.tema-claro :is(#modal_publicos, #modal-perfil-usuario, [aria-labelledby="seletor_plataforma_titulo"])
+  button:is([style*="font-size:20px"], [style*="font-size:18px"]):not([style*="padding:8px"]) {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--mtc-sutil) !important;
+}
+/* Campos com fundo escuro inline (o tema global cobre a maioria; estes
+   têm fundo translúcido inline que ficava cinza) */
+body.tema-claro #modal-perfil-usuario #perfil-whatsapp-input,
+body.tema-claro #modal_publicos input[type="text"] {
+  background: var(--mtc-fundo) !important;
+  border: 1px solid var(--mtc-borda-forte) !important;
+  color: var(--mtc-texto) !important;
+}
+body.tema-claro #modal-perfil-usuario hr { border-top-color: var(--mtc-borda) !important; }
+body.tema-claro #modal_publicos #lista_publicos_meta > div {
+  background: var(--mtc-fundo-suave) !important;
+  border-color: var(--mtc-borda) !important;
+  color: var(--mtc-texto) !important;
+}
+/* Nichos do usuário: opções */
+body.tema-claro #modal_nichos_usuario .nicho-checkboxes label {
+  color: var(--mtc-texto) !important;
+  background: var(--mtc-fundo-suave) !important;
+  border-color: var(--mtc-borda) !important;
+}
+
+/* =====================================================================
+   2. Pagamento / Encaminhar campanha / Editar campanha (.pagamento-modal)
+   ===================================================================== */
+body.tema-claro .pagamento-modal-header h3 { color: var(--mtc-texto); }
+body.tema-claro .pagamento-modal-text,
+body.tema-claro .pagamento-modal-text p { color: var(--mtc-suave); }
+body.tema-claro .pagamento-modal-header button {
+  background: var(--mtc-fundo) !important;
+  border: 1px solid var(--mtc-borda-forte) !important;
+  color: var(--mtc-suave) !important;
+  box-shadow: none !important;
+}
+body.tema-claro .pagamento-modal-alerta {
+  background: var(--mtc-info-fundo);
+  border-color: var(--mtc-info-borda);
+  color: var(--mtc-info-texto);
+}
+body.tema-claro .pagamento-modal-alerta.erro {
+  background: var(--mtc-erro-fundo);
+  border-color: var(--mtc-erro-borda);
+  color: var(--mtc-erro-texto);
+}
+body.tema-claro .campanha-encaminhamento-status {
+  background: var(--mtc-fundo-suave);
+  border-color: var(--mtc-borda);
+  color: var(--mtc-texto-2);
+}
+body.tema-claro .campanha-encaminhamento-status.enviado { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto); }
+body.tema-claro .campanha-encaminhamento-status.cancelado { background: var(--mtc-alerta-fundo); border-color: var(--mtc-alerta-borda); color: var(--mtc-alerta-texto); }
+body.tema-claro .campanha-encaminhamento-status.erro { background: var(--mtc-erro-fundo); border-color: var(--mtc-erro-borda); color: var(--mtc-erro-texto); }
+body.tema-claro .campanha-encaminhar-modal select option[data-status="enviado"] { color: var(--mtc-ok-texto); }
+body.tema-claro .campanha-encaminhar-modal select option[data-status="cancelado"] { color: var(--mtc-alerta-texto); }
+body.tema-claro .campanha-encaminhar-acoes button.btn-cancelar-envio {
+  background: var(--mtc-alerta-fundo);
+  border-color: var(--mtc-alerta-borda);
+  color: var(--mtc-alerta-texto);
+}
+
+/* =====================================================================
+   3. Calendário (a caixa já era branca; faltavam setas, dias de outro
+      mês, prévia e botões)
+   ===================================================================== */
+body.tema-claro .cal-close-btn { color: var(--mtc-sutil); }
+body.tema-claro .cal-nav button {
+  background: var(--mtc-fundo);
+  border-color: var(--mtc-borda-forte);
+  color: var(--mtc-texto-2);
+}
+body.tema-claro .cal-nav button:hover { background: var(--mtc-ok-fundo); color: var(--mtc-ok-texto); }
+body.tema-claro .cal-semana-header,
+body.tema-claro .cal-time-group label,
+body.tema-claro .cal-time-sep { color: var(--mtc-sutil); }
+body.tema-claro .cal-dia:hover { background: var(--mtc-ok-fundo); color: var(--mtc-ok-texto); }
+body.tema-claro .cal-dia.outro-mes,
+body.tema-claro .cal-dia:disabled { color: #9ca3af; }
+body.tema-claro .cal-preview { color: var(--mtc-ok-texto); }
+body.tema-claro .cal-btn-limpar,
+body.tema-claro .cal-btn-cancelar {
+  background: var(--mtc-fundo);
+  border-color: var(--mtc-borda-forte);
+  color: var(--mtc-texto-2);
+}
+body.tema-claro .cal-btn-limpar:hover { border-color: #dc2626; color: #b91c1c; }
+
+/* =====================================================================
+   4. Detalhes de integração (Google, TikTok, LinkedIn, Kwai, ranking) e
+      Completar campanha Google — .integ-modal-box. Meta e Criar campanha
+      já têm regra própria (:has(#card-meta) / :has(#card-criar-campanha)).
+   ===================================================================== */
+body.tema-claro .integ-modal-header { border-bottom-color: var(--mtc-borda); }
+body.tema-claro .integ-modal-header span { color: var(--mtc-texto); }
+body.tema-claro .integ-modal-fechar { color: var(--mtc-sutil); }
+body.tema-claro .integ-modal-fechar:hover { color: var(--mtc-texto); }
+/* Textos com cor inline pensada para o fundo escuro (ex.: "Google Ads não
+   conectado.", listas montadas pelo JS). Não mexe em texto branco sobre
+   botão/etiqueta colorida (estilo com background próprio). */
+body.tema-claro :is(.integ-modal-corpo, .admin-kpi-modal-corpo, .gt-modal-box, .vc-modal-box,
+  .pagamento-modal-content, .modal-banner-ia-content, .assistente-contas-box) :is(
+  [style*="color:#e2e8f0"], [style*="color: #e2e8f0"], [style*="color:#f1f5f9"], [style*="color:#f8fafc"],
+  [style*="color:#cbd5e1"], [style*="color: #cbd5e1"]):not([style*="background:#"]):not([style*="background: #"]):not([style*="gradient"]) {
+  color: var(--mtc-texto-2) !important;
+}
+body.tema-claro :is(.integ-modal-corpo, .admin-kpi-modal-corpo, .gt-modal-box, .vc-modal-box,
+  .pagamento-modal-content, .modal-banner-ia-content, .assistente-contas-box) :is(
+  [style*="color:#94a3b8"], [style*="color: #94a3b8"], [style*="color:#9ca3af"]) {
+  color: var(--mtc-suave) !important;
+}
+
+/* =====================================================================
+   5. KPI do admin
+   ===================================================================== */
+body.tema-claro .admin-kpi-modal-header { border-bottom-color: var(--mtc-borda); }
+body.tema-claro .admin-kpi-modal-header span { color: var(--mtc-texto); }
+body.tema-claro .admin-kpi-table th { color: var(--mtc-sutil); border-bottom-color: var(--mtc-borda); }
+body.tema-claro .admin-kpi-table td { color: var(--mtc-texto); border-bottom-color: var(--mtc-borda); }
+body.tema-claro .admin-kpi-table tr:hover td { background: var(--mtc-fundo-suave); }
+body.tema-claro .admin-kpi-stat-bloco { background: var(--mtc-fundo-suave); }
+body.tema-claro .admin-kpi-stat-bloco .label { color: var(--mtc-suave); }
+
+/* =====================================================================
+   6. Gestor: Novo corretor, Dados, Senha, Histórico, Recursos e
+      Financeiro do corretor (.gt-modal). Só dentro do modal: a página do
+      gestor não muda aqui.
+   ===================================================================== */
+body.tema-claro .gt-modal .gt-modal-topo h3 { color: var(--mtc-texto) !important; }
+body.tema-claro .gt-modal .gt-fechar { color: var(--mtc-sutil); }
+body.tema-claro .gt-modal .gt-campo label,
+body.tema-claro .gt-modal .gt-voip-form label { color: var(--mtc-texto-2); }
+body.tema-claro .gt-modal .gt-ajuda { color: var(--mtc-sutil) !important; }
+body.tema-claro .gt-modal .gt-btn:not(.gt-btn-primary) {
+  background: var(--mtc-fundo);
+  border-color: var(--mtc-borda-forte);
+  color: var(--mtc-texto-2);
+}
+body.tema-claro .gt-modal .gt-btn-danger { background: var(--mtc-erro-fundo); border-color: var(--mtc-erro-borda); color: var(--mtc-erro-texto); }
+body.tema-claro .gt-modal .gt-historico-item { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); }
+body.tema-claro .gt-modal .gt-historico-item time,
+body.tema-claro .gt-modal .gt-historico-item small { color: var(--mtc-sutil) !important; }
+body.tema-claro .gt-modal .gt-historico-item b { color: var(--mtc-texto); }
+body.tema-claro .gt-modal .gt-historico-recusada b { color: var(--mtc-erro-texto); }
+body.tema-claro .gt-modal .gt-recurso-linha { border-bottom-color: var(--mtc-borda); }
+body.tema-claro .gt-modal .gt-recurso-texto strong { color: var(--mtc-texto); }
+body.tema-claro .gt-modal .gt-recurso-texto p { color: var(--mtc-suave) !important; }
+body.tema-claro .gt-modal .gt-recurso-status { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda-forte); color: var(--mtc-suave); }
+body.tema-claro .gt-modal .gt-recurso-status.ativo { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto); }
+body.tema-claro .gt-modal .gt-recurso-status.espera { background: var(--mtc-alerta-fundo); border-color: var(--mtc-alerta-borda); color: var(--mtc-alerta-texto); }
+body.tema-claro .gt-modal .gt-recurso-status.preparado { background: var(--mtc-info-fundo); border-color: var(--mtc-info-borda); color: var(--mtc-info-texto); }
+body.tema-claro .gt-modal .gt-recurso-status.erro { background: var(--mtc-erro-fundo); border-color: var(--mtc-erro-borda); color: var(--mtc-erro-texto); }
+body.tema-claro .gt-modal .gt-switch span { background: #e2e8f0; border-color: var(--mtc-borda-forte); }
+body.tema-claro .gt-modal .gt-switch span:after { background: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.25); }
+body.tema-claro .gt-modal .gt-switch input:checked + span { background: #16a34a; border-color: #16a34a; }
+body.tema-claro .gt-modal .gt-sem-custo { background: var(--mtc-info-fundo); border-color: var(--mtc-info-borda); color: var(--mtc-info-texto); }
+body.tema-claro .gt-modal .gt-sem-custo b { color: var(--mtc-info-texto); }
+body.tema-claro .gt-modal .gt-fin-secao { border-top-color: var(--mtc-borda); }
+body.tema-claro .gt-modal .gt-fin-secao h4 { color: var(--mtc-texto); }
+body.tema-claro .gt-modal .gt-fin-secao > p { color: var(--mtc-suave) !important; }
+body.tema-claro .gt-modal .gt-voip-ativacao { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); }
+body.tema-claro .gt-modal .gt-voip-ativacao h4 { color: var(--mtc-texto); }
+body.tema-claro .gt-modal .gt-voip-ativacao p { color: var(--mtc-suave) !important; }
+body.tema-claro .gt-modal .gt-voip-lock { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto); }
+body.tema-claro .gt-modal .gt-voip-lock.alerta { background: var(--mtc-alerta-fundo); border-color: var(--mtc-alerta-borda); color: var(--mtc-alerta-texto); }
+body.tema-claro .gt-modal label:has(> input[type="checkbox"]) { color: var(--mtc-texto-2); }
+
+/* =====================================================================
+   7. Custos VoIP: Detalhes e Cobrança (.vc-modal)
+   ===================================================================== */
+body.tema-claro .vc-modal .vc-modal-topo { border-bottom-color: var(--mtc-borda); }
+body.tema-claro .vc-modal .vc-modal-topo h3 { color: var(--mtc-texto) !important; }
+body.tema-claro .vc-modal .vc-modal-topo p { color: var(--mtc-sutil) !important; }
+body.tema-claro .vc-modal .vc-fechar { color: var(--mtc-sutil); }
+body.tema-claro .vc-modal .vc-mini { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); }
+body.tema-claro .vc-modal .vc-mini span { color: var(--mtc-sutil); }
+body.tema-claro .vc-modal .vc-mini b { color: var(--mtc-texto); }
+body.tema-claro .vc-modal .vc-form-grid label { color: var(--mtc-texto-2); }
+body.tema-claro .vc-modal .vc-aviso { background: var(--mtc-info-fundo); border-color: var(--mtc-info-borda); color: var(--mtc-info-texto); }
+body.tema-claro .vc-modal .vc-aviso b { color: var(--mtc-info-texto); }
+body.tema-claro .vc-modal .vc-tabela th { background: var(--mtc-fundo-suave); color: var(--mtc-sutil); border-bottom-color: var(--mtc-borda); }
+body.tema-claro .vc-modal .vc-tabela td { color: var(--mtc-texto-2); border-bottom-color: var(--mtc-borda); }
+body.tema-claro .vc-modal .vc-tabela td strong { color: var(--mtc-texto); }
+body.tema-claro .vc-modal .vc-tabela tr:hover td { background: var(--mtc-fundo-suave); }
+body.tema-claro .vc-modal .vc-status { border-color: var(--mtc-borda-forte); color: var(--mtc-suave); }
+body.tema-claro .vc-modal .vc-status.ativo { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto); }
+body.tema-claro .vc-modal .vc-status.estimado { background: var(--mtc-alerta-fundo); border-color: var(--mtc-alerta-borda); color: var(--mtc-alerta-texto); }
+body.tema-claro .vc-modal .vc-vazio { color: var(--mtc-sutil); }
+body.tema-claro .vc-modal .vc-btn:not(.vc-btn-primary) { background: var(--mtc-fundo); border-color: var(--mtc-borda-forte); color: var(--mtc-texto-2); }
+body.tema-claro .vc-modal .vc-btn:not(.vc-btn-primary):hover { background: var(--mtc-fundo-hover); }
+
+/* =====================================================================
+   8. Gerar/Editar criativo (#modal_banner_ia)
+   ===================================================================== */
+body.tema-claro .banner-ia-header { border-bottom-color: var(--mtc-borda); }
+body.tema-claro .banner-ia-header button { color: var(--mtc-sutil); }
+body.tema-claro .banner-ia-tabs { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); }
+body.tema-claro .banner-ia-tab { color: var(--mtc-suave); }
+body.tema-claro .banner-ia-tab.ativo { background: #ede9fe; color: var(--mtc-roxo); }
+body.tema-claro .banner-ia-info { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); color: var(--mtc-suave); }
+body.tema-claro .banner-ia-info strong { color: var(--mtc-texto); }
+body.tema-claro .banner-ia-briefing { background: #faf8ff; border-color: #ddd6fe; }
+body.tema-claro .banner-ia-briefing-titulo { color: var(--mtc-roxo); }
+body.tema-claro .banner-ia-campo label,
+body.tema-claro .banner-ia-label { color: var(--mtc-texto-2); }
+body.tema-claro .banner-ia-campo small,
+body.tema-claro .banner-ia-ajuda-campo,
+body.tema-claro .banner-ia-label-opcional,
+body.tema-claro .banner-ia-avancado > summary span { color: var(--mtc-sutil) !important; }
+body.tema-claro .banner-ia-avancado > summary { color: var(--mtc-suave); }
+body.tema-claro .banner-ia-avancado > summary::before { color: var(--mtc-roxo); }
+body.tema-claro .banner-ia-revisao-opcao { background: var(--mtc-ok-fundo); color: var(--mtc-ok-texto); }
+body.tema-claro .banner-ia-resultado-meta { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-texto-2); }
+body.tema-claro .banner-ia-status-selo { background: var(--mtc-ok-fundo); color: var(--mtc-ok-texto); }
+body.tema-claro .banner-ia-status-selo.aviso { background: var(--mtc-alerta-fundo); color: var(--mtc-alerta-texto); }
+body.tema-claro .banner-ia-status-selo.nicho { background: var(--mtc-info-fundo); color: var(--mtc-info-texto); }
+body.tema-claro .banner-ia-nicho-unico { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto); }
+body.tema-claro .banner-ia-fontes a { border-color: var(--mtc-info-borda); color: var(--mtc-link); }
+body.tema-claro .banner-ia-fontes a:hover { border-color: var(--mtc-link); color: #1e3a8a; }
+body.tema-claro .banner-ia-imagem-item { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); }
+body.tema-claro .banner-ia-imagem-item.selecionada { border-color: #7c5cff; }
+body.tema-claro .banner-ia-sem-imagens { color: var(--mtc-sutil) !important; }
+body.tema-claro .banner-ia-anexar-externa { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda-forte); color: var(--mtc-suave); }
+body.tema-claro .banner-ia-anexar-externa:hover { background: #f5f3ff; border-color: #a78bfa; color: var(--mtc-roxo); }
+body.tema-claro .banner-ia-modelo-sugestao { background: var(--mtc-fundo-suave); color: var(--mtc-texto-2); }
+body.tema-claro .banner-ia-exemplo-pill { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); color: var(--mtc-suave); }
+body.tema-claro .banner-ia-exemplo-pill:hover { background: #f5f3ff; border-color: #c4b5fd; color: var(--mtc-roxo); }
+body.tema-claro .btn-gerar-banner-ia {
+  background: linear-gradient(135deg, #7c3aed, #b45309);
+  border-color: #7c3aed;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
+}
+body.tema-claro .banner-ia-loading-shimmer {
+  background: linear-gradient(90deg, #f1f5f9 0%, #ede9fe 40%, #fef3c7 60%, #f1f5f9 100%);
+  background-size: 300% 100%;
+}
+body.tema-claro .banner-ia-loading-texto { color: var(--mtc-roxo); }
+body.tema-claro .banner-ia-editar-aviso { color: var(--mtc-alerta-texto); }
+
+/* =====================================================================
+   9. Criar minhas contas de anúncios (.assistente-contas-box)
+   ===================================================================== */
+body.tema-claro .assistente-contas-box {
+  background: var(--mtc-fundo);
+  border-color: var(--mtc-borda);
+  box-shadow: var(--mtc-sombra);
+}
+body.tema-claro .assistente-contas-header,
+body.tema-claro .assistente-contas-footer { border-color: var(--mtc-borda); }
+body.tema-claro .assistente-contas-header h2 { color: var(--mtc-texto) !important; }
+body.tema-claro .assistente-contas-header p,
+body.tema-claro .assistente-contas-intro { color: var(--mtc-suave) !important; }
+body.tema-claro .assistente-contas-fechar {
+  background: var(--mtc-fundo) !important;
+  border-color: var(--mtc-borda-forte) !important;
+  color: var(--mtc-suave) !important;
+}
+body.tema-claro .assistente-contas-fechar:hover { background: var(--mtc-fundo-hover) !important; color: var(--mtc-texto) !important; }
+body.tema-claro .assistente-contas-etapa { border-color: var(--mtc-borda); color: var(--mtc-sutil); }
+body.tema-claro .assistente-contas-etapa span { background: #e2e8f0; color: var(--mtc-suave); }
+body.tema-claro .assistente-contas-etapa.ativa { border-color: #93c5fd; background: var(--mtc-info-fundo); color: var(--mtc-info-texto); }
+body.tema-claro .assistente-contas-etapa.concluida { border-color: var(--mtc-ok-borda); color: var(--mtc-ok-texto); }
+body.tema-claro .assistente-plataforma-opcao { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); }
+body.tema-claro .assistente-plataforma-opcao:hover { border-color: #93c5fd; }
+body.tema-claro .assistente-plataforma-opcao.selecionada { background: var(--mtc-ok-fundo); border-color: #22c55e; }
+body.tema-claro .assistente-plataforma-check { border-color: var(--mtc-borda-forte); }
+body.tema-claro .assistente-plataforma-opcao h3 { color: var(--mtc-texto) !important; }
+body.tema-claro .assistente-plataforma-opcao p { color: var(--mtc-suave) !important; }
+body.tema-claro .assistente-plataforma-opcao small { color: var(--mtc-sutil) !important; }
+body.tema-claro .assistente-campo label { color: var(--mtc-texto-2); }
+body.tema-claro .assistente-select-mcc { background: var(--mtc-fundo) !important; border-color: var(--mtc-borda-forte) !important; color: var(--mtc-texto) !important; }
+body.tema-claro .assistente-contas-aviso { background: var(--mtc-info-fundo); border-color: var(--mtc-info-borda); color: var(--mtc-info-texto); }
+body.tema-claro .assistente-status-card { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); }
+body.tema-claro .assistente-status-identidade,
+body.tema-claro .assistente-status-texto strong { color: var(--mtc-texto); }
+body.tema-claro .assistente-status-texto small,
+body.tema-claro .assistente-status-requisitos { color: var(--mtc-suave) !important; }
+body.tema-claro .assistente-status-selo.ok { background: var(--mtc-ok-fundo); color: var(--mtc-ok-texto); }
+body.tema-claro .assistente-status-selo.warn { background: var(--mtc-alerta-fundo); color: var(--mtc-alerta-texto); }
+body.tema-claro .assistente-status-selo.pendente { background: var(--mtc-info-fundo); color: var(--mtc-info-texto); }
+body.tema-claro .assistente-btn-secundario { background: var(--mtc-fundo) !important; border-color: var(--mtc-borda-forte) !important; color: var(--mtc-texto-2) !important; }
+body.tema-claro .assistente-btn-monitor { background: var(--mtc-ok-fundo) !important; border-color: var(--mtc-ok-borda) !important; color: var(--mtc-ok-texto) !important; }
+body.tema-claro .assistente-capacidade { background: var(--mtc-fundo-suave); border-color: var(--mtc-borda); }
+body.tema-claro .assistente-capacidade b { color: var(--mtc-texto-2); }
+body.tema-claro .assistente-capacidade span { color: var(--mtc-suave); }
+body.tema-claro .assistente-capacidade.automatica { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); }
+body.tema-claro .assistente-capacidade.automatica b { color: var(--mtc-ok-texto); }
+body.tema-claro .assistente-salvamento { color: var(--mtc-sutil); }
+body.tema-claro .assistente-salvamento[data-estado="salvo"] { color: var(--mtc-ok-texto); }
+body.tema-claro .assistente-salvamento[data-estado="salvando"] { color: var(--mtc-info-texto); }
+body.tema-claro .assistente-salvamento[data-estado="erro"] { color: var(--mtc-alerta-texto); }
+body.tema-claro .assistente-monitor { background: var(--mtc-ok-fundo); border-color: var(--mtc-ok-borda); }
+body.tema-claro .assistente-monitor.pausado { background: var(--mtc-alerta-fundo); border-color: var(--mtc-alerta-borda); }
+body.tema-claro .assistente-monitor-topo b { color: var(--mtc-texto); }
+body.tema-claro .assistente-monitor-topo span:not(.assistente-monitor-pulso),
+body.tema-claro .assistente-monitor-orientacao > p,
+body.tema-claro .assistente-monitor-subtitulo,
+body.tema-claro .assistente-monitor-historico b { color: var(--mtc-suave) !important; }
+body.tema-claro .assistente-monitor-orientacao,
+body.tema-claro .assistente-monitor-campo,
+body.tema-claro .assistente-monitor-indisponivel { background: var(--mtc-fundo); border-color: var(--mtc-borda); color: var(--mtc-suave); }
+body.tema-claro .assistente-monitor-orientacao > strong,
+body.tema-claro .assistente-monitor-campo b { color: var(--mtc-texto); }
+body.tema-claro .assistente-monitor-campo small,
+body.tema-claro .assistente-monitor-confianca,
+body.tema-claro .assistente-monitor-privacidade { color: var(--mtc-sutil) !important; }
+body.tema-claro .assistente-monitor-etapa { color: var(--mtc-link); }
+body.tema-claro .assistente-monitor-proxima { background: var(--mtc-ok-fundo); color: var(--mtc-ok-texto); }
+body.tema-claro .assistente-monitor-proxima b { color: var(--mtc-ok-texto); }
+body.tema-claro .assistente-monitor-historico { border-top-color: var(--mtc-borda); }
+body.tema-claro .assistente-monitor-historico span { background: var(--mtc-info-fundo); color: var(--mtc-info-texto); }
+body.tema-claro .assistente-monitor-alertas { background: var(--mtc-alerta-fundo); border-color: var(--mtc-alerta-borda); color: var(--mtc-alerta-texto); }
+body.tema-claro .assistente-monitor-sensivel,
+body.tema-claro .assistente-monitor-erro,
+body.tema-claro .assistente-form-erros { background: var(--mtc-erro-fundo); border-color: var(--mtc-erro-borda); color: var(--mtc-erro-texto); }
+body.tema-claro .assistente-monitor-sensivel b,
+body.tema-claro .assistente-erro-campo { color: #b91c1c; }
+body.tema-claro .assistente-monitor-preparo { background: var(--mtc-info-fundo); border-color: var(--mtc-info-borda); }
+body.tema-claro .assistente-monitor-preparo b { color: var(--mtc-texto); }
+body.tema-claro .assistente-monitor-preparo span { color: var(--mtc-suave); }
+body.tema-claro .assistente-monitor-preparo small { color: var(--mtc-alerta-texto) !important; }
+
+/* =====================================================================
+   10. Lead: etiqueta de temperatura e "Excluir Lead" (estilo inline)
+   ===================================================================== */
+body.tema-claro .lead-status-modal { background: var(--mtc-erro-fundo); color: #b91c1c; }
+body.tema-claro button[onclick="excluirLeadDrawer()"] { color: #b91c1c !important; border-color: #fca5a5 !important; }
+
+/* =====================================================================
+   Os dois temas: "✕" do modal de KPI do admin. Fica dentro de um .card
+   do painel admin e herdava o botão roxo de 140 px de largura.
+   ===================================================================== */
+.admin-kpi-modal .admin-kpi-modal-fechar {
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 4px !important;
+  border: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: #64748b !important;
+}
+.admin-kpi-modal .admin-kpi-modal-fechar:hover { color: #e2e8f0 !important; transform: none !important; }
+body.tema-claro .admin-kpi-modal .admin-kpi-modal-fechar:hover { color: #0f172a !important; }
